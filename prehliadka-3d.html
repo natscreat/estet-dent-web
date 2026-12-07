@@ -141,52 +141,63 @@
       .logo img { height: 36px; }
     }
 
-    /* ---------- Prehliadka ambulancie ---------- */
-    #scene { opacity: 0; transition: opacity .3s; }
-    .tour { padding: 104px 0 40px; position: relative; z-index: 2; }
-    .tour-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 20px; margin-bottom: 22px; }
-    .tour-head h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); margin: 14px 0 8px; }
-    .tour-head p { margin: 0; max-width: 560px; }
-    .viewer { position: relative; height: min(72vh, 740px); min-height: 420px; border-radius: 28px; overflow: hidden; border: 1px solid var(--glass-line);
-      background: radial-gradient(70% 70% at 50% 45%, #0d3d0a, #000d00); touch-action: pan-y; }
-    #tourGl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-    .loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--text-dim); font-weight: 600; transition: opacity .6s; pointer-events: none; }
-    .loading.done { opacity: 0; }
-    .spots { position: absolute; inset: 0; pointer-events: none; }
-    .spot { position: absolute; left: 0; top: 0; width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; pointer-events: auto;
-      background: rgba(140,198,63,.95); box-shadow: 0 0 0 6px rgba(140,198,63,.25), 0 6px 20px rgba(0,0,0,.4); transition: opacity .4s, scale .3s; }
-    .spot::before { content: "+"; color: var(--green-900); font-weight: 800; font-size: 21px; line-height: 36px; display: block; transition: transform .3s; }
-    .spot::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid var(--lime); animation: pulse 2.2s infinite; }
-    .spot.active { scale: 1.15; }
-    .spot.active::before { transform: rotate(45deg); }
-    .spot.off { opacity: 0; pointer-events: none; }
-    .spot:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-    @keyframes pulse { 0% { transform: scale(.8); opacity: .9; } 100% { transform: scale(1.7); opacity: 0; } }
-    .tip { position: absolute; left: 0; top: 0; width: min(290px, 72vw); background: #fff; color: #142014; border-radius: 16px; padding: 14px 16px;
-      box-shadow: 0 20px 40px rgba(0,0,0,.45); pointer-events: none; opacity: 0; transition: opacity .3s; font-size: .93rem; line-height: 1.5; }
-    .tip.show { opacity: 1; }
-    .tip b { display: block; color: var(--green-900); margin-bottom: 2px; font-size: 1rem; }
-    .tour-hint { position: absolute; left: 20px; bottom: 20px; font-size: .85rem; color: var(--text-dim); background: rgba(1,30,0,.6); border: 1px solid var(--glass-line);
-      padding: 8px 14px; border-radius: 999px; backdrop-filter: blur(8px); pointer-events: none; }
-    .flat { position: absolute; inset: 0; display: none; place-items: center; perspective: 1100px; }
-    .no-webgl .flat { display: grid; }
+
+    /* ---------- Scroll prehliadka ---------- */
+    #scene { opacity: 0; }
+    .tour-bg { position: fixed; inset: -40px; z-index: 0; background-size: cover; background-position: center; filter: blur(34px) brightness(.45) saturate(1.1); opacity: 0; transition: opacity .2s; pointer-events: none; }
+    #tourGl { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+    .tour-shade { position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background: linear-gradient(90deg, rgba(0,20,0,.55), transparent 38%, transparent 62%, rgba(0,20,0,.55)), linear-gradient(0deg, rgba(0,20,0,.5), transparent 30%); }
+    .flat-img { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: contain; z-index: 0; opacity: 0; transition: opacity .6s, transform 1.2s cubic-bezier(.2,.7,.2,1); pointer-events: none; display: none; }
+    .no-webgl .flat-img { display: block; }
     .no-webgl #tourGl { display: none; }
-    .flat .card3d { position: relative; height: 84%; transform-style: preserve-3d; transition: transform .2s ease-out; }
-    .flat img { height: 100%; width: auto; max-width: 100%; border-radius: 18px; display: block; box-shadow: 0 40px 80px -20px rgba(0,0,0,.7); object-fit: cover; }
-    @media (max-width: 900px) { .tour { padding-top: 96px; } .viewer { height: 62vh; border-radius: 20px; } #onas { padding-top: 42vh; } }
+    .markers { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+    .marker { position: absolute; left: 0; top: 0; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; pointer-events: auto;
+      background: rgba(140,198,63,.9); box-shadow: 0 0 0 6px rgba(140,198,63,.22), 0 6px 18px rgba(0,0,0,.45); transition: opacity .4s, scale .4s; scale: .75; }
+    .marker::before { content: "+"; color: var(--green-900); font-weight: 800; font-size: 20px; line-height: 34px; display: block; }
+    .marker.active { scale: 1.15; }
+    .marker.active::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid var(--lime); animation: pulse 2s infinite; }
+    .marker.off { opacity: 0; pointer-events: none; }
+    .marker:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+    @keyframes pulse { 0% { transform: scale(.8); opacity: .9; } 100% { transform: scale(1.8); opacity: 0; } }
+
+    .step { min-height: 100vh; display: flex; align-items: center; padding: 110px 0 60px; position: relative; z-index: 1; }
+    .step .container { display: flex; }
+    .step.right .container { justify-content: flex-end; }
+    .step-card { width: min(430px, 100%); padding: 28px 30px; background: rgba(1,30,0,.62); }
+    .step-card .num { font-size: .8rem; font-weight: 800; letter-spacing: .14em; color: var(--lime); text-transform: uppercase; }
+    .step-card h2 { font-size: clamp(1.7rem, 3vw, 2.3rem); margin: 8px 0 10px; }
+    .step-card p { margin: 0; color: rgba(255,255,255,.82); }
+    .step.hero .step-card { width: min(560px, 100%); }
+    .step.hero h1 { margin: 18px 0 14px; font-size: clamp(2.3rem, 5vw, 3.8rem); }
+    .step.hero .notice { margin-top: 22px; max-width: none; }
+    .scroll-cue { margin-top: 20px; font-size: .85rem; color: var(--text-dim); display: flex; align-items: center; gap: 10px; }
+    .scroll-cue span { width: 20px; height: 32px; border: 2px solid rgba(255,255,255,.4); border-radius: 12px; position: relative; }
+    .scroll-cue span::after { content: ""; position: absolute; left: 50%; top: 6px; width: 4px; height: 7px; margin-left: -2px; background: var(--lime); border-radius: 2px; animation: wheel 1.6s infinite; }
+    .room-switch { position: relative; z-index: 1; height: 40vh; }
+    @media (max-width: 900px) {
+      .step { align-items: flex-end; padding-bottom: 40px; }
+      .step .container, .step.right .container { justify-content: center; }
+      .step-card { padding: 22px; }
+      .tour-shade { background: linear-gradient(0deg, rgba(0,20,0,.75), transparent 55%); }
+    }
   </style>
   <script type="importmap">
     { "imports": { "three": "./vendor/three.module.min.js" } }
   </script>
 </head>
 <body>
+  <canvas id="tourGl" aria-hidden="true"></canvas>
+  <div class="tour-shade" id="shade"></div>
   <canvas id="scene" aria-hidden="true"></canvas>
+  <div class="markers" id="markers"></div>
 
   <header class="site-header">
     <div class="container">
       <a href="#" class="logo"><img src="images/logo-estetdent.jpg" alt="Estet-Dent – zubná ambulancia" /></a>
       <nav class="nav">
-        <a href="#prehliadka">Prehliadka</a>
+        <a href="#prehliadka">Ambulancia</a>
+        <a href="#cakaren">Čakáreň</a>
         <a href="#onas">O nás</a>
         <a href="#sluzby">Služby</a>
         <a href="#kontakt">Ordinačné hodiny</a>
@@ -196,31 +207,67 @@
   </header>
 
   <main>
-    <section class="tour" id="prehliadka" data-stage="0">
-      <div class="container">
-        <div class="tour-head">
-          <div>
-            <span class="eyebrow">Súkromná zubná ambulancia</span>
-            <h1>Nahliadnite do našej <em>ambulancie</em></h1>
-            <p>Prejdite myšou k znamienkam <b style="color:var(--lime)">+</b>, kamera sa k nim priblíži a ukáže, čo tam nájdete.</p>
-          </div>
-          <div class="actions">
-            <a href="tel:+421903665336" class="btn btn-primary">+421 903 665 336</a>
-            <a href="#onas" class="btn btn-ghost">Viac o nás</a>
-          </div>
-        </div>
-        <div class="viewer" id="viewer">
-          <canvas id="tourGl" aria-label="3D pohľad do ambulancie"></canvas>
-          <div class="flat" aria-hidden="true"><div class="card3d" id="flatCard"><img id="flatImg" src="images/ambulancia.jpg" alt="" /></div></div>
-          <div class="loading" id="loading">Načítavam…</div>
-          <div class="spots" id="spots"></div>
-          <div class="tip" id="tip" role="status"></div>
-          <div class="tour-hint" id="tourHint">Prejdite myšou na +</div>
+    <section class="step hero left" id="prehliadka" data-room="0">
+      <div class="container"><div class="step-card glass">
+        <span class="eyebrow">Súkromná zubná ambulancia</span>
+        <h1>Úsmev, ktorý <em>žiari</em>.</h1>
+        <p>Estetické riešenia chrupu, dentálna hygiena a bielenie zubov v príjemnom prostredí. Pre deti aj dospelých.</p>
+        <div class="actions" style="margin-top:24px">
+          <a href="tel:+421903665336" class="btn btn-primary">+421 903 665 336</a>
+          <a href="#onas" class="btn btn-ghost">Viac o nás</a>
         </div>
         <div class="notice glass">⚠️ <span><b>Upozornenie:</b> V dňoch 12. – 19.02. ambulancia z dôvodu dovolenky neordinuje.</span></div>
-      </div>
+        <div class="scroll-cue"><span></span>Scrollujte a prejdite si ambulanciu</div>
+      </div></div>
     </section>
-
+    <section class="step left" data-room="0" data-spot="0">
+      <div class="container"><div class="step-card glass">
+        <span class="num">Ambulancia · 1/4</span>
+        <h2>Stomatologické kreslo</h2><p>Pohodlné ošetrenie pre deti aj dospelých. Estetické riešenia chrupu bielymi výplňami aj protetickými náhradami.</p>
+      </div></div>
+    </section>
+    <section class="step left" data-room="0" data-spot="1">
+      <div class="container"><div class="step-card glass">
+        <span class="num">Ambulancia · 2/4</span>
+        <h2>Nadštandardné vybavenie</h2><p>Moderná ošetrovacia jednotka a ďalšie nadštandardné zariadenie pre presné a šetrné ošetrenie.</p>
+      </div></div>
+    </section>
+    <section class="step right" data-room="0" data-spot="2">
+      <div class="container"><div class="step-card glass">
+        <span class="num">Ambulancia · 3/4</span>
+        <h2>Dentálna hygiena</h2><p>Čistenie zubov metódou air-flow, bielenie a dentálna hygiena s inštruktážou a nácvikom domácej starostlivosti.</p>
+      </div></div>
+    </section>
+    <section class="step right" data-room="0" data-spot="3">
+      <div class="container"><div class="step-card glass">
+        <span class="num">Ambulancia · 4/4</span>
+        <h2>Druhé kreslo</h2><p>Ambulancia je vybavená 2 stomatologickými kreslami. Tím tvorí lekárka a dve sestričky – dentálne hygieničky.</p>
+      </div></div>
+    </section>
+    <section class="step right" id="cakaren" data-room="1">
+      <div class="container"><div class="step-card glass">
+        <span class="num">Čakáreň</span>
+        <h2>Príjemná <em>čakáreň</em></h2><p>Svetlý priestor s detským kútikom, kde sa najmenší pacienti cítia ako doma.</p>
+      </div></div>
+    </section>
+    <section class="step right" data-room="1" data-spot="0">
+      <div class="container"><div class="step-card glass">
+        <span class="num">Čakáreň · 1/3</span>
+        <h2>Detský kútik</h2><p>Stolík, stolička a hračky, aby čakanie najmenším rýchlo ubehlo.</p>
+      </div></div>
+    </section>
+    <section class="step right" data-room="1" data-spot="1">
+      <div class="container"><div class="step-card glass">
+        <span class="num">Čakáreň · 2/3</span>
+        <h2>Hračky a knižky</h2><p>Polička plná hračiek a kníh pre deti.</p>
+      </div></div>
+    </section>
+    <section class="step left" data-room="1" data-spot="2" data-stage="0">
+      <div class="container"><div class="step-card glass">
+        <span class="num">Čakáreň · 3/3</span>
+        <h2>Vstup do ambulancie</h2><p>Na dverách nájdete aj ordinačné hodiny.</p>
+      </div></div>
+    </section>
     <section class="panel right" id="onas" data-stage="1">
       <div class="container">
         <div class="content">
@@ -314,74 +361,66 @@
 
   <script type="module">
   {
-    const room = { img: 'images/ambulancia.jpg', w: 9, h: 6, vp: [.40, .40], back: .42,
-      blobs: [[.60, .76, .30, .55], [.80, .44, .15, .30], [.36, .80, .12, .25]],
-      spots: [
-        { u: .60, v: .70, t: 'Stomatologické kreslo', d: 'Pohodlné ošetrenie pre deti aj dospelých.' },
-        { u: .20, v: .34, t: 'Druhé kreslo', d: 'Ambulancia je vybavená 2 stomatologickými kreslami.' },
-        { u: .79, v: .44, t: 'Nadštandardné vybavenie', d: 'Moderná ošetrovacia jednotka a ďalšie nadštandardné zariadenie.' },
-        { u: .45, v: .36, t: 'Starostlivosť a hygiena', d: 'Dentálna hygiena s inštruktážou a nácvikom domácej starostlivosti.' }
-      ] };
-    const AMP = 2.6, NEAR = 150, KEEP = 230;
+    const GAP = 14, AMP = 2.6;
+    const rooms = [
+      { img: 'images/ambulancia.jpg', w: 9, h: 6, vp: [.40, .40], back: .42, blobs: [[.60, .76, .30, .55], [.80, .44, .15, .30], [.36, .80, .12, .25]], spots: [
+          { u: 0.6, v: 0.7, t: 'Stomatologické kreslo' },
+          { u: 0.79, v: 0.44, t: 'Nadštandardné vybavenie' },
+          { u: 0.45, v: 0.36, t: 'Dentálna hygiena' },
+          { u: 0.2, v: 0.34, t: 'Druhé kreslo' } ] },
+      { img: 'images/detsky-kutik.jpg', w: 4, h: 6, vp: [.42, .50], back: .45, blobs: [[.27, .70, .12, .25], [.50, .52, .14, .12], [0, 0, .001, 0]], spots: [
+          { u: 0.25, v: 0.66, t: 'Detský kútik' },
+          { u: 0.5, v: 0.52, t: 'Hračky a knižky' },
+          { u: 0.74, v: 0.38, t: 'Vstup do ambulancie' } ] }
+    ];
     const $ = (id) => document.getElementById(id);
-    const viewer = $('viewer'), tip = $('tip');
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const steps = [...document.querySelectorAll('.step')].map(el => ({ el, room: +el.dataset.room, spot: el.dataset.spot === undefined ? -1 : +el.dataset.spot, left: el.classList.contains('left') }));
+    const endEl = $('onas');
     const ss = (a, b, x) => { const t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
-    function depth(u, v) {
-      const [px, py] = room.vp, asp = room.w / room.h;
+    const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    function depth(r, u, v) {
+      const [px, py] = r.vp, asp = r.w / r.h;
       const dx = u < px ? (px - u) / px : (u - px) / (1 - px), dy = v < py ? (py - v) / py : (v - py) / (1 - py);
-      let d = Math.min(Math.max((1 - Math.pow(dx ** 6 + dy ** 6, 1 / 6)) / room.back, 0), 1); d = d * d * (3 - 2 * d);
-      for (const [bx, by, br, bs] of room.blobs) d -= bs * ss(br, 0, Math.hypot((u - bx) * asp, v - by));
+      let d = Math.min(Math.max((1 - Math.pow(dx ** 6 + dy ** 6, 1 / 6)) / r.back, 0), 1); d = d * d * (3 - 2 * d);
+      for (const [bx, by, br, bs] of r.blobs) if (bs) d -= bs * ss(br, 0, Math.hypot((u - bx) * asp, v - by));
       return Math.min(Math.max(d, -.3), 1);
     }
-
-    // hotspots: hovering near one focuses it; tap/click/keyboard focuses it too
-    let focus = -1, pinned = false;
-    const spotEls = room.spots.map((s, i) => {
-      const b = document.createElement('button');
-      b.className = 'spot'; b.setAttribute('aria-label', s.t);
-      b.addEventListener('click', (e) => { e.stopPropagation(); if (focus === i && pinned) { pinned = false; setFocus(-1); } else { pinned = true; setFocus(i); } });
-      b.addEventListener('focus', () => setFocus(i));
-      $('spots').appendChild(b); return b;
-    });
-    function setFocus(i) {
-      if (i === focus) return;
-      focus = i; spotEls.forEach((b, k) => b.classList.toggle('active', k === i));
-      if (i < 0) { tip.classList.remove('show'); return; }
-      const s = room.spots[i]; tip.textContent = ''; const bt = document.createElement('b'); bt.textContent = s.t;
-      tip.append(bt, document.createTextNode(s.d)); tip.classList.add('show'); $('tourHint').style.opacity = 0;
+    // scroll position as a continuous step index
+    function progress() {
+      const mid = scrollY + innerHeight / 2, c = steps.map(s => s.el.offsetTop + s.el.offsetHeight / 2);
+      if (mid <= c[0]) return 0;
+      for (let i = 0; i < c.length - 1; i++) if (mid < c[i + 1]) return i + (mid - c[i]) / (c[i + 1] - c[i]);
+      return c.length - 1;
     }
-    function placeTip(x, y) {
-      const W = viewer.clientWidth, H = viewer.clientHeight, tw = tip.offsetWidth, th = tip.offsetHeight;
-      let left = x + 30; if (left + tw > W - 12) left = x - tw - 30;
-      const top = Math.max(12, Math.min(y - th / 2, H - th - 12));
-      tip.style.transform = `translate(${Math.max(12, left)}px, ${top}px)`;
-    }
-    viewer.addEventListener('click', () => { pinned = false; setFocus(-1); });
+    const tourFade = () => Math.min(Math.max((endEl.offsetTop - (scrollY + innerHeight * .45)) / (innerHeight * .45), 0), 1);
 
-    const m = { x: 0, y: 0, px: -1e4, py: -1e4, sx: 0, sy: 0, inside: false, idle: 0 };
-    viewer.addEventListener('pointermove', (e) => {
-      const r = viewer.getBoundingClientRect();
-      m.px = e.clientX - r.left; m.py = e.clientY - r.top; m.x = m.px / r.width * 2 - 1; m.y = m.py / r.height * 2 - 1;
-      m.inside = e.pointerType === 'mouse'; m.idle = 0;
-    });
-    viewer.addEventListener('pointerleave', () => { m.inside = false; m.x = m.y = 0; if (!pinned) setFocus(-1); });
+    // markers (+) for every spot; click scrolls to its step
+    const markers = rooms.map((r, ri) => r.spots.map((s, si) => {
+      const b = document.createElement('button'); b.className = 'marker off'; b.setAttribute('aria-label', s.t);
+      const st = steps.find(x => x.room === ri && x.spot === si);
+      b.addEventListener('click', () => st.el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }));
+      $('markers').appendChild(b); return b;
+    }));
+    const bgs = rooms.map((r) => { const d = document.createElement('div'); d.className = 'tour-bg'; d.style.backgroundImage = `url(${r.img})`; document.body.prepend(d); return d; });
+    const m = { x: 0, y: 0, sx: 0, sy: 0 };
+    addEventListener('pointermove', e => { m.x = e.clientX / innerWidth * 2 - 1; m.y = e.clientY / innerHeight * 2 - 1; }, { passive: true });
 
-    // without WebGL: tilt the photo, spots placed over it
+    // ---- without WebGL: photo zooms toward the spot with CSS ----
     function flat() {
-      document.body.classList.add('no-webgl'); $('loading').classList.add('done');
+      document.body.classList.add('no-webgl');
+      const imgs = rooms.map(r => { const i = document.createElement('img'); i.className = 'flat-img'; i.src = r.img; i.alt = ''; document.body.prepend(i); return i; });
       const loop = () => {
-        m.sx += (m.x - m.sx) * .08; m.sy += (m.y - m.sy) * .08;
-        $('flatCard').style.transform = `rotateY(${m.sx * 10}deg) rotateX(${-m.sy * 7}deg)`;
-        const vr = viewer.getBoundingClientRect(), ir = $('flatImg').getBoundingClientRect();
-        let best = -1, bd = 1e9;
-        room.spots.forEach((s, i) => {
-          const x = ir.left - vr.left + s.u * ir.width, y = ir.top - vr.top + s.v * ir.height;
-          spotEls[i].style.transform = `translate(${x}px, ${y}px)`;
-          const d = Math.hypot(m.px - x, m.py - y); if (d < bd) { bd = d; best = i; }
-          if (i === focus) placeTip(x, y);
+        const p = progress(), s = steps[Math.round(p)], f = tourFade();
+        imgs.forEach((img, ri) => {
+          img.style.opacity = ri === s.room ? f : 0;
+          if (ri !== s.room) return;
+          const sp = s.spot >= 0 ? rooms[ri].spots[s.spot] : null;
+          img.style.transformOrigin = sp ? `${sp.u * 100}% ${sp.v * 100}%` : '50% 50%';
+          img.style.transform = `scale(${sp ? 1.3 : 1})`;
         });
-        if (!pinned && m.inside) setFocus(bd < (focus === best ? KEEP : NEAR) ? best : -1);
+        bgs.forEach((b, ri) => b.style.opacity = ri === s.room ? f : 0);
+        markers.flat().forEach(b => b.classList.add('off'));
         requestAnimationFrame(loop);
       };
       loop();
@@ -400,89 +439,88 @@
       const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
       renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
       const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, 1, .1, 100);
-      const tex = new THREE.TextureLoader().load(room.img, () => $('loading').classList.add('done'));
-      tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
-      const mat = new THREE.ShaderMaterial({
-        transparent: true,
-        uniforms: { map: { value: tex }, vp: { value: new THREE.Vector2(...room.vp) }, back: { value: room.back }, amp: { value: AMP }, aspect: { value: room.w / room.h },
-          blobs: { value: room.blobs.map(b => new THREE.Vector4(...b)) } },
-        vertexShader: `
-          uniform vec2 vp; uniform float back, amp, aspect; uniform vec4 blobs[3];
-          varying vec2 vUv; varying float vD;
-          void main(){
-            float u = uv.x, v = 1.0 - uv.y;
-            float dx = u < vp.x ? (vp.x - u) / vp.x : (u - vp.x) / (1.0 - vp.x);
-            float dy = v < vp.y ? (vp.y - v) / vp.y : (v - vp.y) / (1.0 - vp.y);
-            float d = clamp((1.0 - pow(pow(dx, 6.0) + pow(dy, 6.0) + 1e-6, 1.0 / 6.0)) / back, 0.0, 1.0); d = d * d * (3.0 - 2.0 * d);
-            for (int i = 0; i < 3; i++) { vec4 b = blobs[i]; d -= b.w * smoothstep(b.z, 0.0, length(vec2((u - b.x) * aspect, v - b.y))); }
-            vD = clamp(d, -0.3, 1.0); vUv = uv;
-            vec3 p = position; p.z -= vD * amp;
-            gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
-          }`,
-        fragmentShader: `
-          uniform sampler2D map; varying vec2 vUv; varying float vD;
-          void main(){
-            vec3 c = texture2D(map, vUv).rgb * (1.1 - max(vD, 0.0) * 0.1);
-            float e = 0.03; float a = smoothstep(0.0, e, vUv.x) * smoothstep(0.0, e, 1.0 - vUv.x) * smoothstep(0.0, e, vUv.y) * smoothstep(0.0, e, 1.0 - vUv.y);
-            gl_FragColor = vec4(c, a);
-            #include <colorspace_fragment>
-          }`
+      const loader = new THREE.TextureLoader();
+      const vert = `
+        uniform vec2 vp; uniform float back, amp, aspect; uniform vec4 blobs[3];
+        varying vec2 vUv; varying float vD;
+        void main(){
+          float u = uv.x, v = 1.0 - uv.y;
+          float dx = u < vp.x ? (vp.x - u) / vp.x : (u - vp.x) / (1.0 - vp.x);
+          float dy = v < vp.y ? (vp.y - v) / vp.y : (v - vp.y) / (1.0 - vp.y);
+          float d = clamp((1.0 - pow(pow(dx, 6.0) + pow(dy, 6.0) + 1e-6, 1.0 / 6.0)) / back, 0.0, 1.0); d = d * d * (3.0 - 2.0 * d);
+          for (int i = 0; i < 3; i++) { vec4 b = blobs[i]; d -= b.w * smoothstep(b.z, 0.0, length(vec2((u - b.x) * aspect, v - b.y))); }
+          vD = clamp(d, -0.3, 1.0); vUv = uv;
+          vec3 p = position; p.z -= vD * amp;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+        }`;
+      const frag = `
+        uniform sampler2D map; uniform float fade; varying vec2 vUv; varying float vD;
+        void main(){
+          vec3 c = texture2D(map, vUv).rgb * (1.1 - max(vD, 0.0) * 0.1);
+          float e = 0.03; float a = smoothstep(0.0, e, vUv.x) * smoothstep(0.0, e, 1.0 - vUv.x) * smoothstep(0.0, e, vUv.y) * smoothstep(0.0, e, 1.0 - vUv.y);
+          gl_FragColor = vec4(c, a * fade);
+          #include <colorspace_fragment>
+        }`;
+      const meshes = rooms.map((r, i) => {
+        const tex = loader.load(r.img); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+        const mat = new THREE.ShaderMaterial({ vertexShader: vert, fragmentShader: frag, transparent: true,
+          uniforms: { map: { value: tex }, vp: { value: new THREE.Vector2(...r.vp) }, back: { value: r.back }, amp: { value: AMP }, aspect: { value: r.w / r.h },
+            blobs: { value: r.blobs.map(b => new THREE.Vector4(...b)) }, fade: { value: 1 } } });
+        const mesh = new THREE.Mesh(new THREE.PlaneGeometry(r.w, r.h, Math.round(r.w * 24), Math.round(r.h * 24)), mat);
+        mesh.position.x = i * GAP; scene.add(mesh);
+        r.world = r.spots.map(s => new THREE.Vector3(i * GAP + (s.u - .5) * r.w, (.5 - s.v) * r.h, -depth(r, s.u, s.v) * AMP));
+        return mesh;
       });
-      scene.add(new THREE.Mesh(new THREE.PlaneGeometry(room.w, room.h, 216, 144), mat));
+      const resize = () => { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); };
+      addEventListener('resize', resize); resize();
 
-      const resize = () => { const w = viewer.clientWidth, h = viewer.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); };
-      new ResizeObserver(resize).observe(viewer); resize();
-      const fitDist = () => {
-        const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-        const dh = (room.h / 2) / t / .9, dw = (room.w / 2) / (t * camera.aspect) / .94;
+      const tanH = () => Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+      const fitDist = (r) => {
+        const t = tanH(), dh = (r.h / 2) / t / .94, dw = (r.w / 2) / (t * camera.aspect) / .98;
         return camera.aspect < 1 ? Math.max(dh, dw * .62) : Math.max(dh, dw);
       };
-      const world = room.spots.map(s => new THREE.Vector3((s.u - .5) * room.w, (.5 - s.v) * room.h, -depth(s.u, s.v) * AMP));
-      const look = new THREE.Vector3(), camPos = new THREE.Vector3(), basePos = new THREE.Vector3(), baseLook = new THREE.Vector3(), v = new THREE.Vector3();
-      let fAmt = 0, fIdx = -1, visible = true, clock = new THREE.Clock(), started = false;
-      new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(viewer);
-      const toScreen = (p) => { v.copy(p).project(camera); return [(v.x * .5 + .5) * viewer.clientWidth, (-v.y * .5 + .5) * viewer.clientHeight]; };
-
+      // camera pose for a step: whole room, or a gentle move toward one spot
+      const ZOOM = .3;
+      function pose(s) {
+        const r = rooms[s.room], x0 = s.room * GAP, d = fitDist(r);
+        const pos = new THREE.Vector3(x0, 0, d), look = new THREE.Vector3(x0, 0, -AMP * .7);
+        if (s.spot < 0) return { pos, look };
+        const P = r.world[s.spot], mobile = camera.aspect < 1;
+        const dist = d * (1 - ZOOM);
+        const visW = 2 * tanH() * dist * camera.aspect, visH = 2 * tanH() * dist;
+        const off = new THREE.Vector3(mobile ? 0 : (s.left ? -1 : 1) * visW * .16, mobile ? -visH * .14 : 0, 0);
+        const aim = new THREE.Vector3().lerpVectors(look, P, .8).add(off);
+        return { pos: new THREE.Vector3(aim.x, aim.y, P.z + dist + AMP * .2), look: aim };
+      }
+      const cp = new THREE.Vector3(0, 0, 20), cl = new THREE.Vector3(0, 0, 0), tp = new THREE.Vector3(), tl = new THREE.Vector3(), v = new THREE.Vector3();
+      const clock = new THREE.Clock();
       function frame() {
         requestAnimationFrame(frame);
-        const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
-        if (!visible) return;
-        const k = 1 - Math.pow(.02, dt);
-        m.idle += dt;
-        const auto = !reduce && !m.inside && focus < 0;
-        m.sx += ((auto ? Math.sin(t * .35) * .45 : m.x) - m.sx) * k; m.sy += ((auto ? Math.sin(t * .27) * .2 : m.y) - m.sy) * k;
+        const dt = Math.min(clock.getDelta(), .05), k = 1 - Math.pow(.004, dt);
+        const fade = tourFade();
+        canvas.style.opacity = fade; $('shade').style.opacity = fade;
+        const p = progress(), i = Math.min(Math.floor(p), steps.length - 2), f = ease(Math.min(p - i, 1));
+        const A = pose(steps[i]), B = pose(steps[i + 1]);
+        tp.lerpVectors(A.pos, B.pos, f); tl.lerpVectors(A.look, B.look, f);
+        if (steps[i].room !== steps[i + 1].room) tp.z += Math.sin(f * Math.PI) * 4;
+        m.sx += (m.x - m.sx) * k * .5; m.sy += (m.y - m.sy) * k * .5;
+        if (!reduce) { tp.x += m.sx * .35; tp.y -= m.sy * .2; }
+        cp.lerp(tp, k); cl.lerp(tl, k);
+        camera.position.copy(cp); camera.lookAt(cl); camera.updateMatrixWorld();
 
-        // base camera: whole room in view, gently following the mouse
-        const d = fitDist(), pan = camera.aspect < 1 ? room.w * .22 : room.w * .09;
-        basePos.set(m.sx * pan, -m.sy * room.h * .06, d);
-        baseLook.set(m.sx * pan * .25, 0, -AMP * .7);
-        camera.position.copy(basePos); camera.lookAt(baseLook); camera.updateMatrixWorld();
+        const roomMix = Math.min(Math.max(cp.x / GAP, 0), 1);
+        meshes.forEach((me, ri) => me.material.uniforms.fade.value = ri ? ss(.35, .8, roomMix) : 1 - ss(.2, .65, roomMix));
+        bgs[0].style.opacity = fade * (1 - roomMix); bgs[1].style.opacity = fade * roomMix;
 
-        // proximity to spots measured on the base view, so the zoom does not push the mouse off its spot
-        const base = world.map(toScreen);
-        if (!pinned && m.inside) {
-          let best = -1, bd = 1e9;
-          base.forEach(([x, y], i) => { const dd = Math.hypot(m.px - x, m.py - y); if (dd < bd) { bd = dd; best = i; } });
-          setFocus(bd < (focus === best ? KEEP : NEAR) ? best : -1);
-        }
-
-        // camera glides toward the focused spot
-        if (focus >= 0) fIdx = focus;
-        fAmt += ((focus >= 0 ? 1 : 0) - fAmt) * k * .8;
-        if (fIdx >= 0 && fAmt > .001) {
-          const P = world[fIdx], e = fAmt * fAmt * (3 - 2 * fAmt);
-          camPos.set(P.x * .45, P.y * .45, P.z + d * .72).lerp(basePos, 1 - e);
-          look.copy(P).lerp(baseLook, 1 - e);
-          camera.position.copy(camPos); camera.lookAt(look); camera.updateMatrixWorld();
-        }
-
-        world.forEach((p, i) => {
-          const [x, y] = toScreen(p), on = x > 8 && x < viewer.clientWidth - 8 && y > 8 && y < viewer.clientHeight - 8;
-          spotEls[i].classList.toggle('off', !on);
-          spotEls[i].style.transform = `translate(${x}px, ${y}px)`;
-          if (i === focus) placeTip(x, y);
-        });
-        renderer.render(scene, camera);
+        const cur = steps[Math.round(p)];
+        markers.forEach((list, ri) => list.forEach((b, si) => {
+          v.copy(rooms[ri].world[si]).project(camera);
+          const x = (v.x * .5 + .5) * innerWidth, y = (-v.y * .5 + .5) * innerHeight;
+          const on = fade > .3 && ri === cur.room && v.z < 1 && x > 10 && x < innerWidth - 10 && y > 70 && y < innerHeight - 10;
+          b.classList.toggle('off', !on); b.classList.toggle('active', cur.room === ri && cur.spot === si);
+          b.style.translate = `${x}px ${y}px`;
+        }));
+        if (fade > 0) renderer.render(scene, camera);
       }
       frame();
     }
