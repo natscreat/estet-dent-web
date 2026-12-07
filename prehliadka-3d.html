@@ -151,14 +151,6 @@
     .flat-img { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: contain; z-index: 0; opacity: 0; transition: opacity .6s, transform 1.2s cubic-bezier(.2,.7,.2,1); pointer-events: none; display: none; }
     .no-webgl .flat-img { display: block; }
     .no-webgl #tourGl { display: none; }
-    .markers { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
-    .marker { position: absolute; left: 0; top: 0; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; pointer-events: auto;
-      background: rgba(140,198,63,.9); box-shadow: 0 0 0 6px rgba(140,198,63,.22), 0 6px 18px rgba(0,0,0,.45); transition: opacity .4s, scale .4s; scale: .75; }
-    .marker::before { content: "+"; color: var(--green-900); font-weight: 800; font-size: 20px; line-height: 34px; display: block; }
-    .marker.active { scale: 1.15; }
-    .marker.active::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid var(--lime); animation: pulse 2s infinite; }
-    .marker.off { opacity: 0; pointer-events: none; }
-    .marker:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
     @keyframes pulse { 0% { transform: scale(.8); opacity: .9; } 100% { transform: scale(1.8); opacity: 0; } }
 
     .step { min-height: 100vh; display: flex; align-items: center; padding: 110px 0 60px; position: relative; z-index: 1; }
@@ -190,14 +182,13 @@
   <canvas id="tourGl" aria-hidden="true"></canvas>
   <div class="tour-shade" id="shade"></div>
   <canvas id="scene" aria-hidden="true"></canvas>
-  <div class="markers" id="markers"></div>
 
   <header class="site-header">
     <div class="container">
       <a href="#" class="logo"><img src="images/logo-estetdent.jpg" alt="Estet-Dent – zubná ambulancia" /></a>
       <nav class="nav">
-        <a href="#prehliadka">Ambulancia</a>
         <a href="#cakaren">Čakáreň</a>
+        <a href="#ambulancia">Ambulancia</a>
         <a href="#onas">O nás</a>
         <a href="#sluzby">Služby</a>
         <a href="#kontakt">Ordinačné hodiny</a>
@@ -217,55 +208,55 @@
           <a href="#onas" class="btn btn-ghost">Viac o nás</a>
         </div>
         <div class="notice glass">⚠️ <span><b>Upozornenie:</b> V dňoch 12. – 19.02. ambulancia z dôvodu dovolenky neordinuje.</span></div>
-        <div class="scroll-cue"><span></span>Scrollujte a prejdite si ambulanciu</div>
+        <div class="scroll-cue"><span></span>Scrollujte a prejdite si čakáreň aj ambulanciu</div>
       </div></div>
     </section>
-    <section class="step left" data-room="0" data-spot="0">
-      <div class="container"><div class="step-card glass">
-        <span class="num">Ambulancia · 1/4</span>
-        <h2>Stomatologické kreslo</h2><p>Pohodlné ošetrenie pre deti aj dospelých. Estetické riešenia chrupu bielymi výplňami aj protetickými náhradami.</p>
-      </div></div>
-    </section>
-    <section class="step left" data-room="0" data-spot="1">
-      <div class="container"><div class="step-card glass">
-        <span class="num">Ambulancia · 2/4</span>
-        <h2>Nadštandardné vybavenie</h2><p>Moderná ošetrovacia jednotka a ďalšie nadštandardné zariadenie pre presné a šetrné ošetrenie.</p>
-      </div></div>
-    </section>
-    <section class="step right" data-room="0" data-spot="2">
-      <div class="container"><div class="step-card glass">
-        <span class="num">Ambulancia · 3/4</span>
-        <h2>Dentálna hygiena</h2><p>Čistenie zubov metódou air-flow, bielenie a dentálna hygiena s inštruktážou a nácvikom domácej starostlivosti.</p>
-      </div></div>
-    </section>
-    <section class="step right" data-room="0" data-spot="3">
-      <div class="container"><div class="step-card glass">
-        <span class="num">Ambulancia · 4/4</span>
-        <h2>Druhé kreslo</h2><p>Ambulancia je vybavená 2 stomatologickými kreslami. Tím tvorí lekárka a dve sestričky – dentálne hygieničky.</p>
-      </div></div>
-    </section>
-    <section class="step right" id="cakaren" data-room="1">
-      <div class="container"><div class="step-card glass">
-        <span class="num">Čakáreň</span>
-        <h2>Príjemná <em>čakáreň</em></h2><p>Svetlý priestor s detským kútikom, kde sa najmenší pacienti cítia ako doma.</p>
-      </div></div>
-    </section>
-    <section class="step right" data-room="1" data-spot="0">
+    <section class="step right" id="cakaren" data-room="0" data-spot="0">
       <div class="container"><div class="step-card glass">
         <span class="num">Čakáreň · 1/3</span>
         <h2>Detský kútik</h2><p>Stolík, stolička a hračky, aby čakanie najmenším rýchlo ubehlo.</p>
       </div></div>
     </section>
-    <section class="step right" data-room="1" data-spot="1">
+    <section class="step right" data-room="0" data-spot="1">
       <div class="container"><div class="step-card glass">
         <span class="num">Čakáreň · 2/3</span>
         <h2>Hračky a knižky</h2><p>Polička plná hračiek a kníh pre deti.</p>
       </div></div>
     </section>
-    <section class="step left" data-room="1" data-spot="2" data-stage="0">
+    <section class="step left" data-room="0" data-spot="2">
       <div class="container"><div class="step-card glass">
         <span class="num">Čakáreň · 3/3</span>
-        <h2>Vstup do ambulancie</h2><p>Na dverách nájdete aj ordinačné hodiny.</p>
+        <h2>Vstup do ambulancie</h2><p>Na dverách nájdete aj ordinačné hodiny. Poďme dnu.</p>
+      </div></div>
+    </section>
+    <section class="step left" id="ambulancia" data-room="1">
+      <div class="container"><div class="step-card glass">
+        <span class="num">Ambulancia</span>
+        <h2>Naša <em>ambulancia</em></h2><p>Svetlá ošetrovňa s dvomi stomatologickými kreslami a nadštandardným vybavením.</p>
+      </div></div>
+    </section>
+    <section class="step left" data-room="1" data-spot="0">
+      <div class="container"><div class="step-card glass">
+        <span class="num">Ambulancia · 1/4</span>
+        <h2>Stomatologické kreslo</h2><p>Pohodlné ošetrenie pre deti aj dospelých. Estetické riešenia chrupu bielymi výplňami aj protetickými náhradami.</p>
+      </div></div>
+    </section>
+    <section class="step left" data-room="1" data-spot="1">
+      <div class="container"><div class="step-card glass">
+        <span class="num">Ambulancia · 2/4</span>
+        <h2>Nadštandardné vybavenie</h2><p>Moderná ošetrovacia jednotka a ďalšie nadštandardné zariadenie pre presné a šetrné ošetrenie.</p>
+      </div></div>
+    </section>
+    <section class="step right" data-room="1" data-spot="2">
+      <div class="container"><div class="step-card glass">
+        <span class="num">Ambulancia · 3/4</span>
+        <h2>Dentálna hygiena</h2><p>Čistenie zubov metódou air-flow, bielenie a dentálna hygiena s inštruktážou a nácvikom domácej starostlivosti.</p>
+      </div></div>
+    </section>
+    <section class="step right" data-stage="0" data-room="1" data-spot="3">
+      <div class="container"><div class="step-card glass">
+        <span class="num">Ambulancia · 4/4</span>
+        <h2>Druhé kreslo</h2><p>Ambulancia je vybavená 2 stomatologickými kreslami. Tím tvorí lekárka a dve sestričky – dentálne hygieničky.</p>
       </div></div>
     </section>
     <section class="panel right" id="onas" data-stage="1">
@@ -363,15 +354,15 @@
   {
     const GAP = 14, AMP = 2.6;
     const rooms = [
-      { img: 'images/ambulancia.jpg', w: 9, h: 6, vp: [.40, .40], back: .42, blobs: [[.60, .76, .30, .55], [.80, .44, .15, .30], [.36, .80, .12, .25]], spots: [
-          { u: 0.6, v: 0.7, t: 'Stomatologické kreslo' },
-          { u: 0.79, v: 0.44, t: 'Nadštandardné vybavenie' },
-          { u: 0.45, v: 0.36, t: 'Dentálna hygiena' },
-          { u: 0.2, v: 0.34, t: 'Druhé kreslo' } ] },
       { img: 'images/detsky-kutik.jpg', w: 4, h: 6, vp: [.42, .50], back: .45, blobs: [[.27, .70, .12, .25], [.50, .52, .14, .12], [0, 0, .001, 0]], spots: [
-          { u: 0.25, v: 0.66, t: 'Detský kútik' },
-          { u: 0.5, v: 0.52, t: 'Hračky a knižky' },
-          { u: 0.74, v: 0.38, t: 'Vstup do ambulancie' } ] }
+          { u: .25, v: .64, r: .14, t: 'Detský kútik' },
+          { u: .50, v: .50, r: .12, t: 'Hračky a knižky' },
+          { u: .74, v: .37, r: .09, t: 'Vstup do ambulancie' } ] },
+      { img: 'images/ambulancia.jpg', w: 9, h: 6, vp: [.40, .40], back: .42, blobs: [[.60, .76, .30, .55], [.80, .44, .15, .30], [.36, .80, .12, .25]], spots: [
+          { u: .62, v: .70, r: .22, t: 'Stomatologické kreslo' },
+          { u: .80, v: .44, r: .16, t: 'Nadštandardné vybavenie' },
+          { u: .45, v: .36, r: .12, t: 'Dentálna hygiena' },
+          { u: .20, v: .36, r: .14, t: 'Druhé kreslo' } ] }
     ];
     const $ = (id) => document.getElementById(id);
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -395,13 +386,6 @@
     }
     const tourFade = () => Math.min(Math.max((endEl.offsetTop - (scrollY + innerHeight * .45)) / (innerHeight * .45), 0), 1);
 
-    // markers (+) for every spot; click scrolls to its step
-    const markers = rooms.map((r, ri) => r.spots.map((s, si) => {
-      const b = document.createElement('button'); b.className = 'marker off'; b.setAttribute('aria-label', s.t);
-      const st = steps.find(x => x.room === ri && x.spot === si);
-      b.addEventListener('click', () => st.el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }));
-      $('markers').appendChild(b); return b;
-    }));
     const bgs = rooms.map((r) => { const d = document.createElement('div'); d.className = 'tour-bg'; d.style.backgroundImage = `url(${r.img})`; document.body.prepend(d); return d; });
     const m = { x: 0, y: 0, sx: 0, sy: 0 };
     addEventListener('pointermove', e => { m.x = e.clientX / innerWidth * 2 - 1; m.y = e.clientY / innerHeight * 2 - 1; }, { passive: true });
@@ -420,7 +404,6 @@
           img.style.transform = `scale(${sp ? 1.3 : 1})`;
         });
         bgs.forEach((b, ri) => b.style.opacity = ri === s.room ? f : 0);
-        markers.flat().forEach(b => b.classList.add('off'));
         requestAnimationFrame(loop);
       };
       loop();
@@ -454,9 +437,13 @@
           gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
         }`;
       const frag = `
-        uniform sampler2D map; uniform float fade; varying vec2 vUv; varying float vD;
+        uniform sampler2D map; uniform float fade, spotR, spotAmt; uniform vec2 spot; varying vec2 vUv; varying float vD;
         void main(){
           vec3 c = texture2D(map, vUv).rgb * (1.1 - max(vD, 0.0) * 0.1);
+          float dd = distance(gl_FragCoord.xy, spot);
+          c *= 1.0 - spotAmt * 0.62 * smoothstep(spotR, spotR * 1.7, dd);
+          float ring = exp(-pow((dd - spotR * 1.06) / (spotR * 0.035 + 1.5), 2.0));
+          c = mix(c, vec3(0.72, 0.95, 0.42), ring * spotAmt * 0.75);
           float e = 0.03; float a = smoothstep(0.0, e, vUv.x) * smoothstep(0.0, e, 1.0 - vUv.x) * smoothstep(0.0, e, vUv.y) * smoothstep(0.0, e, 1.0 - vUv.y);
           gl_FragColor = vec4(c, a * fade);
           #include <colorspace_fragment>
@@ -465,7 +452,8 @@
         const tex = loader.load(r.img); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
         const mat = new THREE.ShaderMaterial({ vertexShader: vert, fragmentShader: frag, transparent: true,
           uniforms: { map: { value: tex }, vp: { value: new THREE.Vector2(...r.vp) }, back: { value: r.back }, amp: { value: AMP }, aspect: { value: r.w / r.h },
-            blobs: { value: r.blobs.map(b => new THREE.Vector4(...b)) }, fade: { value: 1 } } });
+            blobs: { value: r.blobs.map(b => new THREE.Vector4(...b)) }, fade: { value: 1 },
+            spot: { value: new THREE.Vector2() }, spotR: { value: 100 }, spotAmt: { value: 0 } } });
         const mesh = new THREE.Mesh(new THREE.PlaneGeometry(r.w, r.h, Math.round(r.w * 24), Math.round(r.h * 24)), mat);
         mesh.position.x = i * GAP; scene.add(mesh);
         r.world = r.spots.map(s => new THREE.Vector3(i * GAP + (s.u - .5) * r.w, (.5 - s.v) * r.h, -depth(r, s.u, s.v) * AMP));
@@ -492,7 +480,7 @@
         const aim = new THREE.Vector3().lerpVectors(look, P, .8).add(off);
         return { pos: new THREE.Vector3(aim.x, aim.y, P.z + dist + AMP * .2), look: aim };
       }
-      const cp = new THREE.Vector3(0, 0, 20), cl = new THREE.Vector3(0, 0, 0), tp = new THREE.Vector3(), tl = new THREE.Vector3(), v = new THREE.Vector3();
+      const cp = new THREE.Vector3(0, 0, 20), cl = new THREE.Vector3(0, 0, 0), tp = new THREE.Vector3(), tl = new THREE.Vector3(), v3 = new THREE.Vector3();
       const clock = new THREE.Clock();
       function frame() {
         requestAnimationFrame(frame);
@@ -512,14 +500,20 @@
         meshes.forEach((me, ri) => me.material.uniforms.fade.value = ri ? ss(.35, .8, roomMix) : 1 - ss(.2, .65, roomMix));
         bgs[0].style.opacity = fade * (1 - roomMix); bgs[1].style.opacity = fade * roomMix;
 
-        const cur = steps[Math.round(p)];
-        markers.forEach((list, ri) => list.forEach((b, si) => {
-          v.copy(rooms[ri].world[si]).project(camera);
-          const x = (v.x * .5 + .5) * innerWidth, y = (-v.y * .5 + .5) * innerHeight;
-          const on = fade > .3 && ri === cur.room && v.z < 1 && x > 10 && x < innerWidth - 10 && y > 70 && y < innerHeight - 10;
-          b.classList.toggle('off', !on); b.classList.toggle('active', cur.room === ri && cur.spot === si);
-          b.style.translate = `${x}px ${y}px`;
-        }));
+        // spotlight: dim everything except the spot the camera is moving to, with a soft glowing ring
+        const ni = Math.round(p), cur = steps[ni], near = ss(.5, .12, Math.abs(p - ni));
+        meshes.forEach((me, ri) => {
+          const U = me.material.uniforms, on = cur.room === ri && cur.spot >= 0;
+          if (on) {
+            // spot position and radius in drawing-buffer pixels, so the ring stays a true circle on the curved surface
+            const sp = rooms[ri].spots[cur.spot], P = rooms[ri].world[cur.spot], dpr = renderer.getPixelRatio();
+            v3.copy(P).project(camera); const sx = (v3.x * .5 + .5) * innerWidth, sy = (v3.y * .5 + .5) * innerHeight;
+            v3.copy(P); v3.y += sp.r * rooms[ri].h * .8; v3.project(camera);
+            const ry = Math.hypot((v3.x * .5 + .5) * innerWidth - sx, (v3.y * .5 + .5) * innerHeight - sy);
+            U.spot.value.set(sx * dpr, sy * dpr); U.spotR.value = ry * dpr;
+          }
+          U.spotAmt.value += ((on ? near : 0) - U.spotAmt.value) * k;
+        });
         if (fade > 0) renderer.render(scene, camera);
       }
       frame();
