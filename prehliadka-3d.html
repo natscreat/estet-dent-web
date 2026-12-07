@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Estet-Dent | 3D prehliadka</title>
+  <meta name="theme-color" content="#013300" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /*
+      VOICE: pokojná, priateľská zubná ambulancia
+      IDEA: pozrieť sa „cez okno“ do skutočných miestností: fotky s hĺbkou, kamera prechádza z ambulancie do čakárne
+      PICTURE: dve fotky premenené na 3D scény s paralaxou a klikateľnými bodmi
+      COLOUR and TYPE: tmavozelená z loga, limetkový akcent, Manrope
+      LAYOUT: hlavička, veľký prehliadač na celú šírku, pod ním krátke info a kontakt
+    */
+    :root { --g9:#013300; --g10:#001a00; --lime:#8cc63f; --dim:rgba(255,255,255,.72); --line:rgba(255,255,255,.12); --glass:rgba(1,30,0,.55); }
+    *, *::before, *::after { box-sizing: border-box; min-width: 0; }
+    body { margin: 0; color: #fff; font: 16px/1.6 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif; -webkit-font-smoothing: antialiased; overflow-x: clip;
+      background: radial-gradient(900px 600px at 85% 0%, rgba(140,198,63,.16), transparent 60%), linear-gradient(180deg, var(--g9), var(--g10)); min-height: 100vh; }
+    .wrap { width: min(1240px, 100% - 32px); margin-inline: auto; }
+    header .wrap { display: flex; align-items: center; justify-content: space-between; height: 76px; gap: 16px; }
+    header img { height: 42px; display: block; }
+    .call { background: var(--lime); color: var(--g9); text-decoration: none; font-weight: 700; padding: 11px 20px; border-radius: 999px; white-space: nowrap; }
+    .intro { padding: 18px 0 26px; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 18px; }
+    h1 { font-size: clamp(2rem, 4.6vw, 3.2rem); line-height: 1.05; letter-spacing: -.025em; margin: 0; text-wrap: balance; }
+    .intro p { margin: 10px 0 0; color: var(--dim); max-width: 560px; }
+
+    .tabs { display: flex; gap: 6px; background: rgba(255,255,255,.06); border: 1px solid var(--line); padding: 5px; border-radius: 999px; }
+    .tabs button { font: inherit; font-weight: 700; color: var(--dim); background: none; border: 0; padding: 11px 20px; border-radius: 999px; cursor: pointer; min-height: 44px; transition: .25s; }
+    .tabs button[aria-selected=true] { background: var(--lime); color: var(--g9); }
+    .tabs button:focus-visible, .nav-btn:focus-visible, .spot:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+    .viewer { position: relative; height: min(76vh, 760px); min-height: 440px; border-radius: 28px; overflow: hidden; border: 1px solid var(--line);
+      background: radial-gradient(70% 70% at 50% 45%, #0d3d0a, #000d00); touch-action: pan-y; cursor: grab; user-select: none; }
+    .viewer.dragging { cursor: grabbing; }
+    #gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--dim); font-weight: 600; transition: opacity .6s; pointer-events: none; }
+    .loading.done { opacity: 0; }
+
+    .hud { position: absolute; left: 20px; bottom: 20px; right: 20px; display: flex; justify-content: space-between; align-items: end; gap: 12px; pointer-events: none; }
+    .room-label { background: var(--glass); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid var(--line); border-radius: 18px; padding: 14px 18px; max-width: 420px; }
+    .room-label b { display: block; font-size: 1.2rem; }
+    .room-label span { color: var(--dim); font-size: .92rem; }
+    .navs { display: flex; gap: 8px; pointer-events: auto; }
+    .nav-btn { width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--line); background: var(--glass); backdrop-filter: blur(12px); color: #fff; cursor: pointer; display: grid; place-items: center; }
+    .nav-btn svg { width: 20px; height: 20px; }
+    .hint { position: absolute; top: 18px; right: 20px; font-size: .82rem; color: var(--dim); background: var(--glass); border: 1px solid var(--line); padding: 7px 14px; border-radius: 999px; backdrop-filter: blur(8px); pointer-events: none; transition: opacity .6s; }
+
+    .spots { position: absolute; inset: 0; pointer-events: none; }
+    .spot { position: absolute; left: 0; top: 0; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; pointer-events: auto;
+      background: rgba(140,198,63,.95); box-shadow: 0 0 0 6px rgba(140,198,63,.25), 0 6px 20px rgba(0,0,0,.4); transition: opacity .4s, transform .2s; }
+    .spot::before { content: "+"; color: var(--g9); font-weight: 800; font-size: 20px; line-height: 34px; display: block; transition: transform .25s; }
+    .spot::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid var(--lime); animation: pulse 2.2s infinite; }
+    .spot[aria-expanded=true]::before { transform: rotate(45deg); }
+    .spot.off { opacity: 0; pointer-events: none; }
+    @keyframes pulse { 0% { transform: scale(.8); opacity: .9; } 100% { transform: scale(1.7); opacity: 0; } }
+    .tip { position: absolute; left: 0; top: 0; width: min(280px, 70vw); background: #fff; color: #142014; border-radius: 16px; padding: 14px 16px; box-shadow: 0 20px 40px rgba(0,0,0,.4);
+      pointer-events: none; opacity: 0; transition: opacity .25s; font-size: .93rem; }
+    .tip.show { opacity: 1; }
+    .tip b { display: block; color: var(--g9); margin-bottom: 2px; }
+
+    /* Bez WebGL: fotka s CSS 3D náklonom */
+    .flat { position: absolute; inset: 0; display: none; place-items: center; perspective: 1100px; }
+    .no-webgl .flat { display: grid; }
+    .no-webgl #gl { display: none; }
+    .flat .card { position: relative; height: 82%; transform-style: preserve-3d; transition: transform .2s ease-out; }
+    .flat img { height: 100%; width: auto; max-width: 100%; border-radius: 18px; display: block; box-shadow: 0 40px 80px -20px rgba(0,0,0,.7); object-fit: cover; }
+
+    .info { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 34px 0 60px; }
+    .info div { border: 1px solid var(--line); background: rgba(255,255,255,.04); border-radius: 20px; padding: 22px; }
+    .info b { display: block; font-size: 1.05rem; margin-bottom: 4px; }
+    .info p { margin: 0; color: var(--dim); font-size: .95rem; }
+    .info a { color: var(--lime); font-weight: 700; text-decoration: none; white-space: nowrap; }
+
+    @media (max-width: 700px) {
+      .info { grid-template-columns: 1fr; }
+      .viewer { height: 68vh; border-radius: 20px; }
+      .hint { display: none; }
+      .room-label { padding: 10px 14px; } .room-label span { display: none; }
+      .tabs { width: 100%; } .tabs button { flex: 1; padding: 10px 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .spot::after { animation: none; } }
+  </style>
+  <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <img src="images/logo-estetdent.jpg" alt="Estet-Dent – zubná ambulancia" />
+      <a class="call" href="tel:+421903665336">+421 903 665 336</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="intro">
+      <div>
+        <h1>Nahliadnite k nám ešte pred návštevou</h1>
+        <p>3D prehliadka ambulancie a čakárne. Pohybom myši alebo prsta sa rozhliadnete, kliknutím na <b style="color:var(--lime)">+</b> zistíte viac.</p>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Miestnosti">
+        <button role="tab" id="tab-0" aria-selected="true">Ambulancia</button>
+        <button role="tab" id="tab-1" aria-selected="false">Čakáreň</button>
+      </div>
+    </div>
+
+    <div class="viewer" id="viewer">
+      <canvas id="gl" aria-label="3D prehliadka ambulancie"></canvas>
+      <div class="flat" aria-hidden="true"><div class="card" id="flatCard"><img id="flatImg" alt="" /></div></div>
+      <div class="loading" id="loading">Načítavam prehliadku…</div>
+      <div class="spots" id="spots"></div>
+      <div class="tip" id="tip" role="status"></div>
+      <div class="hint" id="hint">Potiahnite a rozhliadnite sa</div>
+      <div class="hud">
+        <div class="room-label"><b id="roomName">Ambulancia</b><span id="roomDesc"></span></div>
+        <div class="navs">
+          <button class="nav-btn" id="prev" aria-label="Predchádzajúca miestnosť"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button class="nav-btn" id="next" aria-label="Ďalšia miestnosť"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+      </div>
+    </div>
+
+    <section class="info">
+      <div><b>Ambulancia</b><p>Dve stomatologické kreslá a nadštandardné vybavenie. Tím tvorí lekárka a dve dentálne hygieničky.</p></div>
+      <div><b>Čakáreň s detským kútikom</b><p>Stolík, hračky a knižky pre najmenších pacientov.</p></div>
+      <div><b>Objednajte sa</b><p>Termín dohodnete telefonicky: <a href="tel:+421903665336">+421 903 665 336</a></p></div>
+    </section>
+  </main>
+
+  <script type="module">
+  {
+    const rooms = [
+      { name: 'Ambulancia', desc: 'Ošetrovňa s dvomi stomatologickými kreslami', img: 'images/ambulancia.jpg', w: 9, h: 6,
+        vp: [.40, .40], back: .42, blobs: [[.60, .76, .30, .55], [.80, .44, .15, .30], [.36, .80, .12, .25]],
+        spots: [
+          { u: .60, v: .70, t: 'Stomatologické kreslo', d: 'Pohodlné ošetrenie pre deti aj dospelých.' },
+          { u: .20, v: .34, t: 'Druhé kreslo', d: 'Ambulancia je vybavená 2 stomatologickými kreslami.' },
+          { u: .79, v: .44, t: 'Nadštandardné vybavenie', d: 'Moderná ošetrovacia jednotka a ďalšie nadštandardné zariadenie.' },
+          { u: .45, v: .36, t: 'Starostlivosť a hygiena', d: 'Dentálna hygiena s inštruktážou a nácvikom domácej starostlivosti.' }
+        ] },
+      { name: 'Čakáreň', desc: 'Detský kútik a vstup do ambulancie', img: 'images/detsky-kutik.jpg', w: 4, h: 6,
+        vp: [.42, .50], back: .45, blobs: [[.27, .70, .12, .25], [.50, .52, .14, .12]],
+        spots: [
+          { u: .25, v: .66, t: 'Detský kútik', d: 'Stolík, stolička a hračky, aby čakanie najmenším rýchlo ubehlo.' },
+          { u: .50, v: .52, t: 'Hračky a knižky', d: 'Polička plná hračiek a kníh pre deti.' },
+          { u: .74, v: .38, t: 'Vstup do ambulancie', d: 'Na dverách nájdete aj ordinačné hodiny.' }
+        ] }
+    ];
+    const GAP = 12, AMP = 2.6;
+    const $ = (id) => document.getElementById(id);
+    const viewer = $('viewer'), spotsEl = $('spots'), tip = $('tip');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let active = 0, openSpot = null;
+
+    // depth model: a box room seen in perspective (far at the vanishing point), objects as closer blobs
+    const ss = (a, b, x) => { const t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
+    function depth(r, u, v) {
+      const [px, py] = r.vp, asp = r.w / r.h;
+      const dx = u < px ? (px - u) / px : (u - px) / (1 - px);
+      const dy = v < py ? (py - v) / py : (v - py) / (1 - py);
+      const m = Math.pow(dx ** 6 + dy ** 6, 1 / 6);
+      let d = Math.min(Math.max((1 - m) / r.back, 0), 1); d = d * d * (3 - 2 * d);
+      for (const [bx, by, br, bs] of r.blobs) d -= bs * ss(br, 0, Math.hypot((u - bx) * asp, v - by));
+      return Math.min(Math.max(d, -.3), 1);
+    }
+
+    // hotspots (shared by both modes)
+    const spotEls = rooms.map((r, ri) => r.spots.map((s, si) => {
+      const b = document.createElement('button');
+      b.className = 'spot'; b.setAttribute('aria-label', s.t); b.setAttribute('aria-expanded', 'false');
+      b.addEventListener('click', (e) => { e.stopPropagation(); toggleSpot(ri, si); });
+      spotsEl.appendChild(b); return b;
+    }));
+    function toggleSpot(ri, si) {
+      const same = openSpot && openSpot[0] === ri && openSpot[1] === si;
+      spotEls.flat().forEach(b => b.setAttribute('aria-expanded', 'false'));
+      if (same) { openSpot = null; tip.classList.remove('show'); return; }
+      openSpot = [ri, si]; spotEls[ri][si].setAttribute('aria-expanded', 'true');
+      const s = rooms[ri].spots[si];
+      tip.innerHTML = ''; const bt = document.createElement('b'); bt.textContent = s.t; tip.append(bt, document.createTextNode(s.d));
+      tip.classList.add('show');
+    }
+    function placeTip(x, y) {
+      const W = viewer.clientWidth, tw = tip.offsetWidth, th = tip.offsetHeight;
+      let left = x + 26, top = y - th / 2;
+      if (left + tw > W - 12) left = x - tw - 26;
+      top = Math.max(12, Math.min(top, viewer.clientHeight - th - 90));
+      tip.style.transform = `translate(${Math.max(12, left)}px, ${top}px)`;
+    }
+    viewer.addEventListener('click', () => { if (openSpot) toggleSpot(...openSpot); });
+
+    function setRoom(i) {
+      active = (i + rooms.length) % rooms.length;
+      rooms.forEach((_, k) => $('tab-' + k).setAttribute('aria-selected', String(k === active)));
+      $('roomName').textContent = rooms[active].name; $('roomDesc').textContent = rooms[active].desc;
+      if (openSpot) toggleSpot(...openSpot);
+      if (document.body.classList.contains('no-webgl')) showFlat();
+    }
+    rooms.forEach((_, k) => $('tab-' + k).addEventListener('click', () => setRoom(k)));
+    $('prev').addEventListener('click', (e) => { e.stopPropagation(); setRoom(active - 1); });
+    $('next').addEventListener('click', (e) => { e.stopPropagation(); setRoom(active + 1); });
+    addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') setRoom(active + 1); if (e.key === 'ArrowLeft') setRoom(active - 1); });
+
+    // look-around input: pointer position on desktop, drag on touch
+    const look = { x: 0, y: 0, sx: 0, sy: 0, idle: 0 };
+    let drag = null;
+    viewer.addEventListener('pointermove', (e) => {
+      const r = viewer.getBoundingClientRect();
+      if (drag) { look.x = Math.max(-1, Math.min(1, drag.lx - (e.clientX - drag.x) / r.width * 2.4)); look.y = Math.max(-1, Math.min(1, drag.ly - (e.clientY - drag.y) / r.height * 2.4)); }
+      else if (e.pointerType === 'mouse') { look.x = (e.clientX - r.left) / r.width * 2 - 1; look.y = (e.clientY - r.top) / r.height * 2 - 1; }
+      look.idle = 0; $('hint').style.opacity = 0;
+    });
+    viewer.addEventListener('pointerdown', (e) => { if (e.target.closest('button')) return; drag = { x: e.clientX, y: e.clientY, lx: look.x, ly: look.y }; viewer.classList.add('dragging'); });
+    addEventListener('pointerup', () => { drag = null; viewer.classList.remove('dragging'); });
+    viewer.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !drag) { look.x = 0; look.y = 0; } });
+
+    // ---------- fallback without WebGL ----------
+    function showFlat() {
+      const r = rooms[active]; $('flatImg').src = r.img; $('flatImg').alt = r.name;
+      $('loading').classList.add('done');
+    }
+    function flatLoop() {
+      look.sx += (look.x - look.sx) * .08; look.sy += (look.y - look.sy) * .08;
+      const card = $('flatCard'); card.style.transform = `rotateY(${look.sx * 12}deg) rotateX(${-look.sy * 9}deg)`;
+      const img = $('flatImg'), vr = viewer.getBoundingClientRect(), ir = img.getBoundingClientRect();
+      spotEls.forEach((list, ri) => list.forEach((b, si) => {
+        const on = ri === active; b.classList.toggle('off', !on);
+        if (!on) return; const s = rooms[ri].spots[si];
+        const x = ir.left - vr.left + s.u * ir.width, y = ir.top - vr.top + s.v * ir.height;
+        b.style.transform = `translate(${x}px, ${y}px)`;
+        if (openSpot && openSpot[0] === ri && openSpot[1] === si) placeTip(x, y);
+      }));
+      requestAnimationFrame(flatLoop);
+    }
+
+    // ---------- WebGL ----------
+    let THREE;
+    try {
+      THREE = await import('three');
+      const probe = document.createElement('canvas');
+      if (!(probe.getContext('webgl2') || probe.getContext('webgl'))) throw new Error('no webgl');
+      startGL();
+    } catch (err) {
+      document.body.classList.add('no-webgl'); showFlat(); flatLoop();
+    }
+    setRoom(0);
+
+    function startGL() {
+      const canvas = $('gl');
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(40, 1, .1, 100);
+      const loader = new THREE.TextureLoader();
+      let loaded = 0;
+
+      const vert = `
+        uniform vec2 vp; uniform float back, amp, aspect; uniform vec4 blobs[3];
+        varying vec2 vUv; varying float vD;
+        float depthAt(vec2 uv){
+          float u = uv.x, v = 1.0 - uv.y;
+          float dx = u < vp.x ? (vp.x - u) / vp.x : (u - vp.x) / (1.0 - vp.x);
+          float dy = v < vp.y ? (vp.y - v) / vp.y : (v - vp.y) / (1.0 - vp.y);
+          float m = pow(pow(dx, 6.0) + pow(dy, 6.0) + 1e-6, 1.0 / 6.0);
+          float d = clamp((1.0 - m) / back, 0.0, 1.0); d = d * d * (3.0 - 2.0 * d);
+          for (int i = 0; i < 3; i++) { vec4 b = blobs[i]; d -= b.w * smoothstep(b.z, 0.0, length(vec2((u - b.x) * aspect, v - b.y))); }
+          return clamp(d, -0.3, 1.0);
+        }
+        void main(){ vUv = uv; vD = depthAt(uv); vec3 p = position; p.z -= vD * amp; gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }`;
+      const frag = `
+        uniform sampler2D map; uniform float fade; varying vec2 vUv; varying float vD;
+        void main(){
+          vec3 c = texture2D(map, vUv).rgb; c *= 1.1 - max(vD, 0.0) * 0.1;
+          float e = 0.035; float a = smoothstep(0.0, e, vUv.x) * smoothstep(0.0, e, 1.0 - vUv.x) * smoothstep(0.0, e, vUv.y) * smoothstep(0.0, e, 1.0 - vUv.y);
+          gl_FragColor = vec4(c, a * fade);
+          #include <colorspace_fragment>
+        }`;
+
+      const meshes = rooms.map((r, i) => {
+        const tex = loader.load(r.img, () => { if (++loaded === rooms.length) $('loading').classList.add('done'); });
+        tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+        const blobs = [0, 1, 2].map(k => r.blobs[k] ? new THREE.Vector4(...r.blobs[k]) : new THREE.Vector4(0, 0, .001, 0));
+        const mat = new THREE.ShaderMaterial({ vertexShader: vert, fragmentShader: frag, transparent: true,
+          uniforms: { map: { value: tex }, vp: { value: new THREE.Vector2(...r.vp) }, back: { value: r.back }, amp: { value: AMP }, aspect: { value: r.w / r.h }, blobs: { value: blobs }, fade: { value: 1 } } });
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(r.w, r.h, Math.round(r.w * 24), Math.round(r.h * 24)), mat);
+        m.position.x = i * GAP; scene.add(m); return m;
+      });
+
+      // floating dust for atmosphere
+      const N = 260, pos = new Float32Array(N * 3);
+      for (let i = 0; i < N; i++) { pos[i * 3] = Math.random() * (GAP + 10) - 5; pos[i * 3 + 1] = (Math.random() - .5) * 8; pos[i * 3 + 2] = Math.random() * 4 - 1; }
+      const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      const dust = new THREE.Points(pg, new THREE.PointsMaterial({ color: 0xc8f08f, size: .025, transparent: true, opacity: .55, depthWrite: false }));
+      scene.add(dust);
+
+      function fitDist(r) {
+        const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+        const dh = (r.h / 2) / t / .88, dw = (r.w / 2) / (t * camera.aspect) / .92;
+        return camera.aspect < 1 ? Math.max(dh, dw * .62) : Math.max(dh, dw);
+      }
+      function resize() {
+        const w = viewer.clientWidth, h = viewer.clientHeight;
+        renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+      }
+      new ResizeObserver(resize).observe(viewer); resize();
+
+      const cam = { x: 0, d: fitDist(rooms[0]), t: 0 };
+      const v3 = new THREE.Vector3(), clock = new THREE.Clock();
+      function frame() {
+        const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
+        const k = 1 - Math.pow(.02, dt);
+        look.idle += dt;
+        const autoX = !reduce && look.idle > 3 && !drag ? Math.sin(t * .35) * .45 : null;
+        look.sx += ((autoX ?? look.x) - look.sx) * k * .9; look.sy += ((autoX !== null ? Math.sin(t * .27) * .2 : look.y) - look.sy) * k * .9;
+
+        const r = rooms[active], tx = active * GAP;
+        const travel = Math.abs(tx - cam.x) / GAP; // 0..1 while moving between rooms
+        cam.x += (tx - cam.x) * k * .7;
+        cam.d += (fitDist(r) - cam.d) * k * .7;
+        const pan = camera.aspect < 1 ? r.w * .22 : r.w * .1;
+        camera.position.set(cam.x + look.sx * pan, -look.sy * r.h * .07, cam.d + Math.sin(Math.min(travel, 1) * Math.PI) * 4);
+        camera.lookAt(cam.x + look.sx * pan * .25, 0, -AMP * .7);
+        meshes.forEach((m, i) => { m.material.uniforms.fade.value = Math.max(.15, 1 - Math.abs(cam.x - i * GAP) / GAP * 1.4); });
+        dust.rotation.z = Math.sin(t * .05) * .02; dust.position.y = Math.sin(t * .2) * .1;
+
+        // hotspots: project their spot on the 3D surface to the screen
+        const W = viewer.clientWidth, H = viewer.clientHeight;
+        spotEls.forEach((list, ri) => list.forEach((b, si) => {
+          const rr = rooms[ri], s = rr.spots[si];
+          v3.set((s.u - .5) * rr.w + ri * GAP, (.5 - s.v) * rr.h, -depth(rr, s.u, s.v) * AMP).project(camera);
+          const x = (v3.x * .5 + .5) * W, y = (-v3.y * .5 + .5) * H;
+          const on = ri === active && travel < .08 && x > 10 && x < W - 10 && y > 10 && y < H - 10;
+          b.classList.toggle('off', !on);
+          b.style.transform = `translate(${x}px, ${y}px)`;
+          if (openSpot && openSpot[0] === ri && openSpot[1] === si) { if (on) placeTip(x, y); else toggleSpot(ri, si); }
+        }));
+
+        renderer.render(scene, camera);
+        requestAnimationFrame(frame);
+      }
+      frame();
+    }
+  }
+  </script>
+</body>
+</html>
