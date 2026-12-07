@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Estet-Dent | 3D náhľad</title>
+  <meta name="theme-color" content="#013300" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --green-900: #013300;
+      --green-950: #001a00;
+      --lime: #8cc63f;
+      --lime-600: #71a715;
+      --glass: rgba(255,255,255,.06);
+      --glass-line: rgba(255,255,255,.12);
+      --text-dim: rgba(255,255,255,.72);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+    body {
+      margin: 0; color: #fff;
+      font-family: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      line-height: 1.65; -webkit-font-smoothing: antialiased;
+      background:
+        radial-gradient(900px 700px at 80% 10%, rgba(140,198,63,.18), transparent 60%),
+        radial-gradient(800px 600px at 0% 100%, rgba(140,198,63,.10), transparent 60%),
+        linear-gradient(180deg, var(--green-900), var(--green-950));
+      background-attachment: fixed;
+    }
+    #scene { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+    .container { width: min(1160px, 100% - 40px); margin-inline: auto; }
+    main, header, footer { position: relative; z-index: 1; }
+
+    /* Header */
+    .site-header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+      transition: background .3s, backdrop-filter .3s;
+    }
+    .site-header.scrolled { background: rgba(1,51,0,.7); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--glass-line); }
+    .site-header .container { display: flex; align-items: center; justify-content: space-between; height: 78px; }
+    .logo img { height: 44px; display: block; mix-blend-mode: lighten; }
+    .nav { display: flex; gap: 4px; align-items: center; }
+    .nav a { color: var(--text-dim); text-decoration: none; font-weight: 600; font-size: .95rem; padding: 10px 16px; border-radius: 999px; transition: .2s; }
+    .nav a:hover { color: #fff; background: var(--glass); }
+    .nav a.cta { background: var(--lime); color: var(--green-900); margin-left: 8px; }
+    .nav a.cta:hover { background: #a3d65f; }
+
+    /* Sections */
+    .panel { min-height: 100vh; display: flex; align-items: center; padding: 120px 0 80px; }
+    .content { max-width: 520px; }
+    .right .content { margin-left: auto; }
+    .center .content { margin-inline: auto; max-width: 1160px; }
+
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px; font-size: .78rem; font-weight: 800;
+      letter-spacing: .16em; text-transform: uppercase; color: var(--lime);
+      background: rgba(140,198,63,.1); border: 1px solid rgba(140,198,63,.3);
+      padding: 7px 14px; border-radius: 999px;
+    }
+    .eyebrow::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 12px var(--lime); }
+    h1 { font-size: clamp(2.6rem, 6vw, 4.6rem); line-height: 1.04; letter-spacing: -.03em; margin: 22px 0; font-weight: 800; }
+    h1 em, h2 em { font-style: normal; background: linear-gradient(90deg, var(--lime), #d6f5a8); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    h2 { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.1; letter-spacing: -.025em; margin: 16px 0; }
+    p.lead { font-size: 1.15rem; color: var(--text-dim); margin: 0 0 34px; }
+    p { color: var(--text-dim); }
+
+    .btn { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 700; padding: 15px 26px; border-radius: 999px; transition: transform .2s, background .2s; }
+    .btn svg { width: 18px; height: 18px; }
+    .btn-primary { background: var(--lime); color: var(--green-900); box-shadow: 0 0 40px -8px rgba(140,198,63,.7); }
+    .btn-primary:hover { transform: translateY(-2px); background: #a3d65f; }
+    .btn-ghost { color: #fff; border: 1px solid var(--glass-line); background: var(--glass); backdrop-filter: blur(8px); }
+    .btn-ghost:hover { transform: translateY(-2px); }
+    .actions { display: flex; flex-wrap: wrap; gap: 14px; }
+
+    .hero { position: relative; }
+    .scroll-hint { position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%); color: var(--text-dim); font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .scroll-hint span { width: 24px; height: 38px; border: 2px solid rgba(255,255,255,.35); border-radius: 14px; position: relative; }
+    .scroll-hint span::after { content: ""; position: absolute; left: 50%; top: 7px; width: 4px; height: 8px; margin-left: -2px; background: var(--lime); border-radius: 2px; animation: wheel 1.6s infinite; }
+    @keyframes wheel { 0% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(12px); } }
+
+    .glass {
+      background: var(--glass); border: 1px solid var(--glass-line);
+      backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%);
+      border-radius: 24px;
+    }
+    .notice { display: flex; gap: 12px; align-items: center; padding: 14px 20px; margin-top: 40px; max-width: 520px; font-size: .95rem; }
+    .notice b { color: #ffd479; }
+
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 28px; }
+    .stat { padding: 18px; }
+    .stat b { display: block; font-size: 2.2rem; line-height: 1; color: var(--lime); letter-spacing: -.02em; }
+    .stat span { font-size: .85rem; color: var(--text-dim); }
+    .photo-strip { display: grid; grid-template-columns: 1.5fr 1fr; gap: 12px; margin-top: 18px; }
+    .photo-strip img { width: 100%; height: 170px; object-fit: cover; border-radius: 18px; display: block; border: 1px solid var(--glass-line); }
+
+    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 44px; }
+    .card { padding: 28px; transition: transform .35s, border-color .35s, background .35s; transform-style: preserve-3d; }
+    .card:hover { border-color: rgba(140,198,63,.5); background: rgba(140,198,63,.08); }
+    .card .ico { width: 50px; height: 50px; border-radius: 14px; display: grid; place-items: center; background: rgba(140,198,63,.15); color: var(--lime); margin-bottom: 18px; }
+    .card .ico svg { width: 26px; height: 26px; }
+    .card h3 { margin: 0 0 6px; font-size: 1.15rem; }
+    .card p { margin: 0; font-size: .95rem; }
+    .section-head { text-align: center; max-width: 640px; margin: 0 auto; }
+
+    .hours-card { padding: 30px; margin-top: 28px; }
+    .hours-card h3 { margin: 0 0 12px; font-size: 1.05rem; }
+    .hours { list-style: none; padding: 0; margin: 0 0 24px; }
+    .hours:last-child { margin-bottom: 0; }
+    .hours li { display: flex; justify-content: space-between; padding: 11px 14px; border-radius: 12px; font-weight: 600; }
+    .hours li:nth-child(odd) { background: rgba(255,255,255,.04); }
+    .hours li span:last-child { color: var(--lime); font-variant-numeric: tabular-nums; }
+    .hours li.today { background: var(--lime); color: var(--green-900); }
+    .hours li.today span:last-child { color: var(--green-900); }
+    .phone { display: inline-flex; align-items: center; gap: 14px; color: #fff; text-decoration: none; font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 800; }
+    .phone i { width: 54px; height: 54px; border-radius: 16px; background: var(--lime); color: var(--green-900); display: grid; place-items: center; box-shadow: 0 0 40px -6px rgba(140,198,63,.8); }
+    .phone i svg { width: 24px; height: 24px; }
+
+    footer { padding: 30px 0 40px; color: var(--text-dim); font-size: .9rem; border-top: 1px solid var(--glass-line); }
+    footer .container { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    footer a { color: var(--lime); text-decoration: none; font-weight: 600; }
+
+    .reveal { opacity: 0; transform: translateY(40px); transition: opacity .9s cubic-bezier(.2,.7,.2,1), transform .9s cubic-bezier(.2,.7,.2,1); }
+    .reveal.in { opacity: 1; transform: none; }
+    .reveal.d1 { transition-delay: .1s; } .reveal.d2 { transition-delay: .2s; } .reveal.d3 { transition-delay: .3s; }
+
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .reveal { opacity: 1; transform: none; transition: none; } }
+    @media (max-width: 900px) {
+      .cards { grid-template-columns: 1fr 1fr; }
+      .nav a:not(.cta) { display: none; }
+      .panel { padding-top: 46vh; align-items: flex-start; }
+      .panel.hero { padding-top: 50vh; }
+      .right .content { margin-left: 0; }
+      .content { max-width: none; }
+    }
+    @media (max-width: 560px) {
+      .cards { grid-template-columns: 1fr; }
+      .stat b { font-size: 1.7rem; }
+      .logo img { height: 36px; }
+    }
+  </style>
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three.module.min.js" } }
+  </script>
+</head>
+<body>
+  <canvas id="scene" aria-hidden="true"></canvas>
+
+  <header class="site-header">
+    <div class="container">
+      <a href="#" class="logo"><img src="images/logo-estetdent.jpg" alt="Estet-Dent – zubná ambulancia" /></a>
+      <nav class="nav">
+        <a href="#onas">O nás</a>
+        <a href="#sluzby">Služby</a>
+        <a href="#kontakt">Ordinačné hodiny</a>
+        <a href="tel:+421903665336" class="cta">Zavolať</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel hero" data-stage="0">
+      <div class="container">
+        <div class="content">
+          <span class="eyebrow reveal">Súkromná zubná ambulancia</span>
+          <h1 class="reveal d1">Úsmev, ktorý <em>žiari</em>.</h1>
+          <p class="lead reveal d2">Estetické riešenia chrupu, dentálna hygiena a bielenie zubov v príjemnom prostredí. Pre deti aj dospelých.</p>
+          <div class="actions reveal d3">
+            <a href="tel:+421903665336" class="btn btn-primary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              +421 903 665 336
+            </a>
+            <a href="#sluzby" class="btn btn-ghost">Naše služby</a>
+          </div>
+          <div class="notice glass reveal d3">⚠️ <span><b>Upozornenie:</b> V dňoch 12. – 19.02. ambulancia z dôvodu dovolenky neordinuje.</span></div>
+        </div>
+      </div>
+      <div class="scroll-hint"><span></span>Scrolluj</div>
+    </section>
+
+    <section class="panel right" id="onas" data-stage="1">
+      <div class="container">
+        <div class="content">
+          <span class="eyebrow reveal">O nás</span>
+          <h2 class="reveal d1">Starostlivosť, pri ktorej sa <em>cítite dobre</em></h2>
+          <p class="reveal d2">Sme súkromná stomatologická ambulancia v príjemnom prostredí. Náš tím tvorí jedna lekárka a dve sestričky – dentálne hygieničky. Ambulancia je vybavená 2 stomatologickými kreslami a iným nadštandardným zariadením.</p>
+          <div class="stats reveal d2">
+            <div class="stat glass"><b>1</b><span>lekárka</span></div>
+            <div class="stat glass"><b>2</b><span>dentálne hygieničky</span></div>
+            <div class="stat glass"><b>2</b><span>stomatologické kreslá</span></div>
+          </div>
+          <div class="photo-strip reveal d3">
+            <img src="images/ambulancia.jpg" alt="Ošetrovňa" loading="lazy" />
+            <img src="images/detsky-kutik.jpg" alt="Detský kútik" loading="lazy" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel center" id="sluzby" data-stage="2">
+      <div class="container">
+        <div class="content">
+          <div class="section-head">
+            <span class="eyebrow reveal">Služby</span>
+            <h2 class="reveal d1">Na čo sa <em>zameriavame</em></h2>
+            <p class="reveal d2">Estetika, prevencia a správna domáca starostlivosť o zuby.</p>
+          </div>
+          <div class="cards">
+            <article class="card glass reveal"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5.5C10.5 4 8.5 3 6.5 3.5 3.5 4.3 3 7.5 3.8 10.5c.6 2.2 1.2 4.5 1.6 6.8.3 2 .9 3.7 2.1 3.7 1.6 0 1.8-2.5 2.3-4.5.4-1.4 1-2.1 2.2-2.1s1.8.7 2.2 2.1c.5 2 .7 4.5 2.3 4.5 1.2 0 1.8-1.7 2.1-3.7.4-2.3 1-4.6 1.6-6.8.8-3 .3-6.2-2.7-7-2-.5-4 .5-5.5 2z"/></svg></div><h3>Estetické riešenia</h3><p>Biele výplne a protetické náhrady, ktoré vyzerajú prirodzene.</p></article>
+            <article class="card glass reveal d1"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.7s6 6.3 6 11a6 6 0 0 1-12 0c0-4.7 6-11 6-11z"/></svg></div><h3>Čistenie air-flow</h3><p>Šetrné odstránenie povlakov a pigmentácií zo zubov.</p></article>
+            <article class="card glass reveal d2"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3"/></svg></div><h3>Bielenie zubov</h3><p>Žiarivo biely úsmev bezpečne a pod odborným dohľadom.</p></article>
+            <article class="card glass reveal"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 15 9"/><rect x="14" y="3" width="7" height="7" rx="2" transform="rotate(45 17.5 6.5)"/></svg></div><h3>Dentálna hygiena</h3><p>S inštruktážou a nácvikom domácej starostlivosti.</p></article>
+            <article class="card glass reveal d1"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="7" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M2.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5M15 14.2c.6-.2 1.3-.2 2-.2 2.8 0 4.5 2.2 4.5 5"/></svg></div><h3>Deti aj dospelí</h3><p>Ošetrujeme celú rodinu, s ohľadom na najmenších.</p></article>
+            <article class="card glass reveal d2"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></div><h3>Objednajte sa</h3><p>Termín dohodnete telefonicky: <a href="tel:+421903665336" style="color:var(--lime);font-weight:700;text-decoration:none">+421 903 665 336</a></p></article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="kontakt" data-stage="3">
+      <div class="container">
+        <div class="content">
+          <span class="eyebrow reveal">Kontakt</span>
+          <h2 class="reveal d1">Tešíme sa na <em>vašu návštevu</em></h2>
+          <a class="phone reveal d2" href="tel:+421903665336"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></i>+421 903 665 336</a>
+          <div class="hours-card glass reveal d3">
+            <h3>Ambulancia čeľustnej ortopédie</h3>
+            <ul class="hours">
+              <li data-day="1"><span>Pondelok</span><span>8.00 – 14.00</span></li>
+              <li data-day="2"><span>Utorok</span><span>8.00 – 12.00</span></li>
+              <li data-day="3"><span>Streda</span><span>9.00 – 14.00</span></li>
+              <li data-day="4"><span>Štvrtok</span><span>8.00 – 12.00</span></li>
+              <li data-day="5"><span>Piatok</span><span>8.00 – 12.00</span></li>
+            </ul>
+            <h3>Ambulancia zubného lekárstva</h3>
+            <ul class="hours">
+              <li data-day="3"><span>Streda</span><span>8.00 – 9.00</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <span>&copy; <span id="year">2025</span> Estet-Dent. Všetky práva vyhradené.</span>
+      <a href="tel:+421903665336">+421 903 665 336</a>
+    </div>
+  </footer>
+
+  <script>
+    // UI (works even without WebGL)
+    const today = new Date().getDay();
+    document.querySelectorAll('.hours li[data-day="' + today + '"]').forEach(li => li.classList.add('today'));
+    document.getElementById('year').textContent = new Date().getFullYear();
+    const header = document.querySelector('.site-header');
+    addEventListener('scroll', () => header.classList.toggle('scrolled', scrollY > 20), { passive: true });
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .15 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+    // 3D tilt on cards
+    document.querySelectorAll('.card').forEach(card => {
+      card.addEventListener('pointermove', e => {
+        const r = card.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+        card.style.transform = `perspective(700px) rotateY(${x * 10}deg) rotateX(${-y * 10}deg) translateZ(6px)`;
+      });
+      card.addEventListener('pointerleave', () => card.style.transform = '');
+    });
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { RoomEnvironment } from './vendor/RoomEnvironment.js';
+
+    const canvas = document.getElementById('scene');
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    } catch (e) { canvas.remove(); throw e; }
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
+    camera.position.set(0, 0, 9);
+
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+    // Lights
+    scene.add(new THREE.AmbientLight(0xffffff, 0.25));
+    const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(3, 4, 5); scene.add(key);
+    const rim = new THREE.DirectionalLight(0x8cc63f, 3.0); rim.position.set(-4, 1, -3); scene.add(rim);
+    const rim2 = new THREE.PointLight(0xb8f070, 18, 12); rim2.position.set(2.5, -2, 2); scene.add(rim2);
+
+    // ---------- Procedural molar ----------
+    const smooth = (a, b, x) => { const t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
+    function makeCrown() {
+      const g = new THREE.SphereGeometry(1, 160, 160);
+      const p = g.attributes.position, v = new THREE.Vector3();
+      const cusps = [[.42, .38], [-.42, .38], [.42, -.38], [-.42, -.38]];
+      for (let i = 0; i < p.count; i++) {
+        v.fromBufferAttribute(p, i);
+        const top = smooth(.15, .85, v.y);
+        // slightly boxy crown silhouette
+        const box = q => Math.sign(q) * Math.pow(Math.abs(q), .82);
+        let x = box(v.x) * 1.0, z = box(v.z) * .88, y = v.y > 0 ? v.y * .55 : v.y * .7;
+        // gentle waist towards the neck
+        const neck = smooth(-.1, -1, v.y); x *= 1 - neck * .3; z *= 1 - neck * .3;
+        // cusps
+        let bump = 0; for (const [cx, cz] of cusps) bump += Math.exp(-((v.x - cx) ** 2 + (v.z - cz) ** 2) / .07);
+        y += bump * .2 * top;
+        // fissures (cross groove)
+        y -= (Math.exp(-(v.x * v.x) / .006) + Math.exp(-(v.z * v.z) / .006)) * .07 * top;
+        p.setXYZ(i, x, y, z);
+      }
+      g.computeVertexNormals();
+      return g;
+    }
+    function makeRoot(side) {
+      const pts = [];
+      for (let i = 0; i <= 40; i++) {
+        const t = i / 40;
+        const r = .34 * Math.sqrt(Math.max(1 - Math.pow(t, 3), 0)) * (1 - t * .45);
+        pts.push(new THREE.Vector2(Math.max(r, 0.001), -t * 1.6));
+      }
+      const g = new THREE.LatheGeometry(pts, 64);
+      const p = g.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const t = -p.getY(i) / 1.6;
+        p.setX(i, p.getX(i) * 1.1 + side * (.1 * t * t));
+        p.setZ(i, p.getZ(i) * .8);
+      }
+      g.computeVertexNormals();
+      g.translate(side * .36, -.3, 0);
+      return g;
+    }
+    const enamel = new THREE.MeshPhysicalMaterial({
+      color: 0xfbfbf6, roughness: .18, metalness: 0, clearcoat: 1, clearcoatRoughness: .08,
+      sheen: .6, sheenColor: new THREE.Color(0xe8ffd0), envMapIntensity: 1.2
+    });
+    const tooth = new THREE.Group();
+    tooth.add(new THREE.Mesh(makeCrown(), enamel));
+    tooth.add(new THREE.Mesh(makeRoot(1), enamel));
+    tooth.add(new THREE.Mesh(makeRoot(-1), enamel));
+    tooth.children.forEach(m => m.position.y = .45);
+
+    const rig = new THREE.Group(); // scroll-driven position
+    const spin = new THREE.Group(); // rotation
+    spin.add(tooth); rig.add(spin); scene.add(rig);
+
+    // Orbit rings
+    const ringMat = new THREE.MeshBasicMaterial({ color: 0x8cc63f, transparent: true, opacity: .55 });
+    const ring1 = new THREE.Mesh(new THREE.TorusGeometry(2.0, .008, 8, 200), ringMat);
+    const ring2 = new THREE.Mesh(new THREE.TorusGeometry(2.4, .005, 8, 200), ringMat.clone()); ring2.material.opacity = .25;
+    ring1.rotation.x = 1.25; ring2.rotation.x = 1.1; ring2.rotation.y = .3;
+    rig.add(ring1, ring2);
+    // Sparkle orbiting the ring
+    const spark = new THREE.Mesh(new THREE.SphereGeometry(.05, 16, 16), new THREE.MeshBasicMaterial({ color: 0xd6f5a8 }));
+    rig.add(spark);
+
+    // Bubbles (air-flow)
+    const bubbleMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0, metalness: 0, transparent: true, opacity: .18, clearcoat: 1, envMapIntensity: 2 });
+    const bubbles = [];
+    for (let i = 0; i < 14; i++) {
+      const b = new THREE.Mesh(new THREE.SphereGeometry(.08 + Math.random() * .18, 32, 32), bubbleMat);
+      b.userData = { a: Math.random() * Math.PI * 2, r: 2.2 + Math.random() * 1.6, y: (Math.random() - .5) * 4, s: .15 + Math.random() * .35 };
+      rig.add(b); bubbles.push(b);
+    }
+
+    // Particles across the whole scene
+    const N = 700, pos = new Float32Array(N * 3);
+    for (let i = 0; i < N; i++) { pos[i * 3] = (Math.random() - .5) * 22; pos[i * 3 + 1] = (Math.random() - .5) * 14; pos[i * 3 + 2] = (Math.random() - .5) * 10 - 2; }
+    const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const dot = document.createElement('canvas'); dot.width = dot.height = 64;
+    const dctx = dot.getContext('2d'); const grd = dctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+    grd.addColorStop(0, 'rgba(255,255,255,1)'); grd.addColorStop(.3, 'rgba(200,240,140,.6)'); grd.addColorStop(1, 'rgba(140,198,63,0)');
+    dctx.fillStyle = grd; dctx.fillRect(0, 0, 64, 64);
+    const particles = new THREE.Points(pg, new THREE.PointsMaterial({ size: .09, map: new THREE.CanvasTexture(dot), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: 0xb8e986 }));
+    scene.add(particles);
+
+    // ---------- Scroll choreography ----------
+    // stage keyframes: [x, y, z, scale, tiltX]
+    const isMobile = () => innerWidth < 900;
+    const stagesDesktop = [[2.1, -.1, 0, 1.15, .25], [-2.3, -.2, 0, 1.0, -.1], [4.6, 1.7, -3, .75, .5], [2.2, 0, 0, 1.05, .15]];
+    const stagesMobile  = [[0, 1.15, 0, .7, .25], [0, 1.3, 0, .62, -.1], [1.6, 2.4, -5, .5, .5], [0, 1.3, 0, .62, .15]];
+    const sections = [...document.querySelectorAll('[data-stage]')];
+    function stageProgress() {
+      const mid = scrollY + innerHeight / 2;
+      for (let i = 0; i < sections.length - 1; i++) {
+        const a = sections[i].offsetTop + sections[i].offsetHeight / 2, b = sections[i + 1].offsetTop + sections[i + 1].offsetHeight / 2;
+        if (mid < b) return i + Math.min(Math.max((mid - a) / (b - a), 0), 1);
+      }
+      return sections.length - 1;
+    }
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const target = new THREE.Vector3(), cur = { x: 2.1, y: 0, z: 0, s: 1, tx: 0, p: 0 };
+
+    const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
+    addEventListener('pointermove', e => { mouse.x = e.clientX / innerWidth - .5; mouse.y = e.clientY / innerHeight - .5; }, { passive: true });
+
+    function resize() {
+      const w = innerWidth, h = innerHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h; camera.updateProjectionMatrix();
+    }
+    addEventListener('resize', resize); resize();
+
+    const clock = new THREE.Clock();
+    let intro = 0;
+    function frame() {
+      const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
+      intro = Math.min(intro + dt * .6, 1);
+      const st = isMobile() ? stagesMobile : stagesDesktop;
+      const p = stageProgress(), i = Math.min(Math.floor(p), st.length - 2), f = ease(p - i);
+      const A = st[i], B = st[i + 1];
+      const k = 1 - Math.pow(.001, dt); // smooth follow
+      cur.x = lerp(cur.x, lerp(A[0], B[0], f), k);
+      cur.y = lerp(cur.y, lerp(A[1], B[1], f), k);
+      cur.z = lerp(cur.z, lerp(A[2], B[2], f), k);
+      cur.s = lerp(cur.s, lerp(A[3], B[3], f), k);
+      cur.tx = lerp(cur.tx, lerp(A[4], B[4], f), k);
+      cur.p = lerp(cur.p, p, k);
+
+      mouse.sx = lerp(mouse.sx, mouse.x, k * .6); mouse.sy = lerp(mouse.sy, mouse.y, k * .6);
+      const introS = 1 - Math.pow(1 - intro, 3);
+      rig.position.set(cur.x, cur.y + Math.sin(t * 1.1) * .08 + (1 - introS) * -1.5, cur.z);
+      rig.scale.setScalar(cur.s * (.6 + .4 * introS));
+      spin.rotation.set(cur.tx + mouse.sy * .5, (reduceMotion ? 0 : t * .25) + cur.p * Math.PI * 1.2 + mouse.sx * .8, Math.sin(t * .7) * .06);
+
+      ring1.rotation.z = t * .3; ring2.rotation.z = -t * .2;
+      const a = t * .9; spark.position.set(Math.cos(a) * 2.0, Math.sin(a) * 2.0 * Math.cos(1.25), Math.sin(a) * 2.0 * Math.sin(1.25) * -1);
+      for (const b of bubbles) {
+        const u = b.userData; u.a += dt * u.s * .4; u.y += dt * u.s * .5; if (u.y > 2.5) u.y = -2.5;
+        b.position.set(Math.cos(u.a) * u.r, u.y, Math.sin(u.a) * u.r * .6);
+      }
+      particles.rotation.y = t * .02 + mouse.sx * .1;
+      particles.position.y = -cur.p * 1.2;
+      camera.position.x = mouse.sx * .4; camera.position.y = -mouse.sy * .3; camera.lookAt(0, 0, 0);
+
+      renderer.render(scene, camera);
+      requestAnimationFrame(frame);
+    }
+    frame();
+  </script>
+</body>
+</html>
