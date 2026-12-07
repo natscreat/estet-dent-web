@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Estet-Dent | Súkromná stomatologická ambulancia</title>
+  <meta name="description" content="Estet-Dent – súkromná zubná ambulancia. Estetické biele výplne, protetika, air-flow, bielenie zubov a dentálna hygiena pre deti aj dospelých." />
+  <meta name="theme-color" content="#013300" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --green-900: #013300;
+      --green-800: #0a4a0a;
+      --green-700: #1c5e17;
+      --lime: #8cc63f;
+      --lime-600: #71a715;
+      --cream: #f6f8f1;
+      --ink: #142014;
+      --muted: #5b6b5b;
+      --line: #e3e9dc;
+      --radius: 22px;
+      --shadow: 0 20px 50px -20px rgba(1, 51, 0, .25);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+    body {
+      margin: 0;
+      font-family: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      color: var(--ink);
+      background: #fff;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    img { max-width: 100%; display: block; }
+    a { color: inherit; }
+    .container { width: min(1160px, 100% - 40px); margin-inline: auto; }
+
+    /* ---------- Header ---------- */
+    .site-header {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(1, 51, 0, .92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .site-header .container {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 76px;
+    }
+    .logo img { height: 46px; width: auto; }
+    .nav { display: flex; align-items: center; gap: 6px; }
+    .nav a {
+      text-decoration: none; color: rgba(255,255,255,.85);
+      font-weight: 600; font-size: .95rem;
+      padding: 10px 16px; border-radius: 999px;
+      transition: background .2s, color .2s;
+    }
+    .nav a:hover { color: #fff; background: rgba(255,255,255,.08); }
+    .nav a.btn-call { background: var(--lime); color: var(--green-900); margin-left: 8px; }
+    .nav a.btn-call:hover { background: #a3d65f; }
+    .menu-toggle {
+      display: none; background: none; border: 0; color: #fff;
+      width: 44px; height: 44px; cursor: pointer; border-radius: 12px;
+    }
+    .menu-toggle svg { width: 26px; height: 26px; }
+
+    /* ---------- Hero ---------- */
+    .hero {
+      position: relative;
+      background: radial-gradient(1200px 600px at 85% -10%, rgba(140,198,63,.25), transparent 60%), var(--green-900);
+      color: #fff;
+      overflow: hidden;
+      padding: 90px 0 120px;
+    }
+    .hero .container {
+      display: grid; grid-template-columns: 1.05fr 1fr; gap: 60px; align-items: center;
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: .8rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+      color: var(--lime);
+      background: rgba(140,198,63,.12);
+      border: 1px solid rgba(140,198,63,.3);
+      padding: 7px 14px; border-radius: 999px;
+    }
+    .eyebrow::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--lime); }
+    .hero h1 {
+      font-size: clamp(2.3rem, 5vw, 3.9rem);
+      line-height: 1.08; letter-spacing: -.025em;
+      margin: 22px 0 20px; font-weight: 800;
+    }
+    .hero h1 span { color: var(--lime); }
+    .hero p.lead { font-size: 1.15rem; color: rgba(255,255,255,.78); max-width: 520px; margin: 0 0 34px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 14px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 10px;
+      text-decoration: none; font-weight: 700;
+      padding: 15px 26px; border-radius: 999px;
+      transition: transform .2s, background .2s, box-shadow .2s;
+    }
+    .btn svg { width: 18px; height: 18px; }
+    .btn-primary { background: var(--lime); color: var(--green-900); box-shadow: 0 10px 30px -10px rgba(140,198,63,.6); }
+    .btn-primary:hover { transform: translateY(-2px); background: #a3d65f; }
+    .btn-ghost { color: #fff; border: 1px solid rgba(255,255,255,.25); }
+    .btn-ghost:hover { background: rgba(255,255,255,.08); transform: translateY(-2px); }
+
+    .hero-media { position: relative; }
+    .hero-media .main {
+      border-radius: 28px; overflow: hidden; aspect-ratio: 4/3.4;
+      box-shadow: 0 40px 80px -30px rgba(0,0,0,.6);
+    }
+    .hero-media .main img { width: 100%; height: 100%; object-fit: cover; }
+    .hero-badge {
+      position: absolute; left: -28px; bottom: 34px;
+      background: #fff; color: var(--ink);
+      padding: 16px 20px; border-radius: 18px;
+      display: flex; align-items: center; gap: 14px;
+      box-shadow: var(--shadow);
+    }
+    .hero-badge .ico {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: var(--cream); color: var(--lime-600);
+      display: grid; place-items: center;
+    }
+    .hero-badge .ico svg { width: 24px; height: 24px; }
+    .hero-badge strong { display: block; font-size: .98rem; }
+    .hero-badge small { color: var(--muted); font-size: .82rem; }
+
+    /* ---------- Notice ---------- */
+    .notice-wrap { margin-top: -38px; position: relative; z-index: 2; }
+    .notice {
+      background: #fff; border: 1px solid var(--line); border-radius: 18px;
+      padding: 18px 24px; display: flex; gap: 14px; align-items: center;
+      box-shadow: var(--shadow);
+    }
+    .notice .ico { flex: none; width: 40px; height: 40px; border-radius: 50%; background: #fff4d6; color: #b7791f; display: grid; place-items: center; }
+    .notice .ico svg { width: 20px; height: 20px; }
+    .notice p { margin: 0; }
+
+    /* ---------- Sections ---------- */
+    section { padding: 110px 0; }
+    .section-head { max-width: 640px; margin-bottom: 54px; }
+    .section-head .tag { color: var(--lime-600); font-weight: 800; font-size: .82rem; letter-spacing: .14em; text-transform: uppercase; }
+    .section-head h2 { font-size: clamp(1.9rem, 3.5vw, 2.7rem); line-height: 1.15; letter-spacing: -.02em; margin: 10px 0 14px; color: var(--green-900); }
+    .section-head p { color: var(--muted); font-size: 1.08rem; margin: 0; }
+
+    /* About */
+    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 70px; align-items: center; }
+    .about-photos { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; height: 460px; }
+    .about-photos img { border-radius: var(--radius); width: 100%; height: 100%; object-fit: cover; }
+    .about-photos img + img { margin-top: 48px; height: calc(100% - 48px); }
+    .about-text p { color: #3a4a3a; font-size: 1.05rem; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 30px; }
+    .stat { background: var(--cream); border-radius: 18px; padding: 20px; }
+    .stat b { display: block; font-size: 1.9rem; color: var(--green-900); line-height: 1.1; letter-spacing: -.02em; }
+    .stat span { font-size: .88rem; color: var(--muted); }
+
+    /* Services */
+    .services { background: var(--cream); }
+    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+    .card {
+      background: #fff; border-radius: var(--radius); padding: 32px;
+      border: 1px solid var(--line);
+      transition: transform .25s, box-shadow .25s, border-color .25s;
+    }
+    .card:hover { transform: translateY(-6px); box-shadow: var(--shadow); border-color: transparent; }
+    .card .ico {
+      width: 56px; height: 56px; border-radius: 16px;
+      background: var(--green-900); color: var(--lime);
+      display: grid; place-items: center; margin-bottom: 22px;
+    }
+    .card .ico svg { width: 28px; height: 28px; }
+    .card h3 { margin: 0 0 8px; font-size: 1.2rem; color: var(--green-900); }
+    .card p { margin: 0; color: var(--muted); }
+    .card.highlight { background: var(--green-900); color: #fff; border-color: var(--green-900); }
+    .card.highlight h3 { color: #fff; }
+    .card.highlight p { color: rgba(255,255,255,.75); }
+    .card.highlight .ico { background: var(--lime); color: var(--green-900); }
+    .card.highlight a { color: var(--lime); font-weight: 700; text-decoration: none; display: inline-block; margin-top: 14px; }
+
+    /* Contact */
+    .contact-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 28px; }
+    .panel { border-radius: var(--radius); padding: 38px; }
+    .panel-dark {
+      background: radial-gradient(500px 300px at 100% 0, rgba(140,198,63,.22), transparent 60%), var(--green-900);
+      color: #fff; display: flex; flex-direction: column;
+    }
+    .panel-dark h3 { margin: 0 0 6px; font-size: 1.5rem; }
+    .panel-dark p { color: rgba(255,255,255,.75); margin: 0 0 28px; }
+    .phone {
+      display: inline-flex; align-items: center; gap: 14px; text-decoration: none;
+      font-size: clamp(1.4rem, 3vw, 1.9rem); font-weight: 800; letter-spacing: -.01em;
+    }
+    .phone .ico { width: 54px; height: 54px; border-radius: 16px; background: var(--lime); color: var(--green-900); display: grid; place-items: center; }
+    .phone .ico svg { width: 24px; height: 24px; }
+    .panel-dark .photo { margin-top: auto; padding-top: 30px; }
+    .panel-dark .photo img { border-radius: 16px; aspect-ratio: 16/9; object-fit: cover; width: 100%; }
+    .panel-light { background: #fff; border: 1px solid var(--line); }
+    .panel-light h3 { margin: 0 0 4px; font-size: 1.15rem; color: var(--green-900); }
+    .panel-light .sub { color: var(--muted); font-size: .92rem; margin: 0 0 18px; }
+    .hours { list-style: none; margin: 0 0 30px; padding: 0; }
+    .hours li {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 13px 16px; border-radius: 12px; font-weight: 600;
+    }
+    .hours li:nth-child(odd) { background: var(--cream); }
+    .hours li span:last-child { font-variant-numeric: tabular-nums; color: var(--green-700); }
+    .hours li.today { background: var(--green-900); color: #fff; }
+    .hours li.today span:last-child { color: var(--lime); }
+    .hours li.today span:first-child::after {
+      content: "dnes"; margin-left: 10px; font-size: .7rem; text-transform: uppercase; letter-spacing: .1em;
+      background: var(--lime); color: var(--green-900); padding: 3px 8px; border-radius: 999px; vertical-align: middle;
+    }
+    .hours:last-child { margin-bottom: 0; }
+
+    /* Footer */
+    footer { background: var(--green-900); color: rgba(255,255,255,.65); padding: 40px 0; font-size: .92rem; }
+    footer .container { display: flex; flex-wrap: wrap; gap: 20px; justify-content: space-between; align-items: center; }
+    footer img { height: 36px; width: auto; }
+    footer a { color: var(--lime); text-decoration: none; font-weight: 600; }
+
+    /* Reveal animation */
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }
+    .reveal.in { opacity: 1; transform: none; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .reveal { opacity: 1; transform: none; transition: none; }
+    }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 960px) {
+      .hero .container, .about-grid, .contact-grid { grid-template-columns: 1fr; }
+      .hero { padding: 60px 0 100px; }
+      .hero-badge { left: 16px; bottom: 16px; }
+      .cards { grid-template-columns: 1fr 1fr; }
+      section { padding: 80px 0; }
+      .about-grid { gap: 40px; }
+      .about-photos { height: 360px; }
+    }
+    @media (max-width: 760px) {
+      .menu-toggle { display: grid; place-items: center; }
+      .nav {
+        position: absolute; top: 76px; left: 0; right: 0;
+        flex-direction: column; align-items: stretch; gap: 4px;
+        background: var(--green-900); padding: 12px 20px 22px;
+        border-bottom: 1px solid rgba(255,255,255,.08);
+        display: none;
+      }
+      .nav.open { display: flex; }
+      .nav a { padding: 14px 16px; }
+      .nav a.btn-call { margin: 8px 0 0; text-align: center; }
+      .logo img { height: 38px; }
+    }
+    @media (max-width: 600px) {
+      .cards { grid-template-columns: 1fr; }
+      .stat { padding: 14px; }
+      .stat b { font-size: 1.5rem; }
+      .stat span { font-size: .78rem; }
+      .panel { padding: 26px; }
+      .notice { align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a href="#" class="logo" aria-label="Estet-Dent – domov">
+        <img src="images/logo-estetdent.jpg" alt="Estet-Dent – zubná ambulancia" />
+      </a>
+      <button class="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="nav">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <nav class="nav" id="nav">
+        <a href="#onas">O nás</a>
+        <a href="#sluzby">Služby</a>
+        <a href="#kontakt">Ordinačné hodiny</a>
+        <a href="tel:+421903665336" class="btn-call">Zavolať</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div>
+          <span class="eyebrow">Súkromná zubná ambulancia</span>
+          <h1>Krásny úsmev <span>a svieži dych</span> pre celú rodinu</h1>
+          <p class="lead">Estetické riešenia chrupu, dentálna hygiena a bielenie zubov v príjemnom a pokojnom prostredí. Ošetrujeme deti aj dospelých.</p>
+          <div class="actions">
+            <a href="tel:+421903665336" class="btn btn-primary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              +421 903 665 336
+            </a>
+            <a href="#sluzby" class="btn btn-ghost">Naše služby</a>
+          </div>
+        </div>
+        <div class="hero-media">
+          <div class="main"><img src="images/budova.jpg" alt="Budova ambulancie Estet-Dent" /></div>
+          <div class="hero-badge">
+            <div class="ico">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.8 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+            </div>
+            <div><strong>Deti aj dospelí</strong><small>Ošetrenie pre celú rodinu</small></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="container notice-wrap">
+      <div class="notice">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg></div>
+        <p><strong>Upozornenie:</strong> V dňoch 12. – 19.02. ambulancia z dôvodu dovolenky neordinuje.</p>
+      </div>
+    </div>
+
+    <section id="onas">
+      <div class="container about-grid">
+        <div class="about-photos reveal">
+          <img src="images/ambulancia.jpg" alt="Ošetrovňa so stomatologickými kreslami" />
+          <img src="images/detsky-kutik.jpg" alt="Detský kútik v čakárni" />
+        </div>
+        <div class="about-text reveal">
+          <div class="section-head" style="margin-bottom:20px">
+            <span class="tag">O nás</span>
+            <h2>Starostlivosť, pri ktorej sa budete cítiť dobre</h2>
+          </div>
+          <p>Sme súkromná stomatologická ambulancia nachádzajúca sa v príjemnom prostredí. Náš tím tvorí jedna lekárka a dve sestričky – dentálne hygieničky. Ambulancia je vybavená 2 stomatologickými kreslami a iným nadštandardným zariadením.</p>
+          <p>Ošetrenie poskytujeme deťom aj dospelým, všetkým, ktorí chcú mať krásny úsmev a svieži dych. Pre najmenších pacientov máme v čakárni detský kútik.</p>
+          <div class="stats">
+            <div class="stat"><b>1</b><span>lekárka</span></div>
+            <div class="stat"><b>2</b><span>dentálne hygieničky</span></div>
+            <div class="stat"><b>2</b><span>stomatologické kreslá</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sluzby" class="services">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="tag">Služby</span>
+          <h2>Na čo sa zameriavame</h2>
+          <p>Kladieme dôraz na estetiku, prevenciu a správnu domácu starostlivosť o zuby.</p>
+        </div>
+        <div class="cards">
+          <article class="card reveal">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5.5C10.5 4 8.5 3 6.5 3.5 3.5 4.3 3 7.5 3.8 10.5c.6 2.2 1.2 4.5 1.6 6.8.3 2 .9 3.7 2.1 3.7 1.6 0 1.8-2.5 2.3-4.5.4-1.4 1-2.1 2.2-2.1s1.8.7 2.2 2.1c.5 2 .7 4.5 2.3 4.5 1.2 0 1.8-1.7 2.1-3.7.4-2.3 1-4.6 1.6-6.8.8-3 .3-6.2-2.7-7-2-.5-4 .5-5.5 2z"/></svg></div>
+            <h3>Estetické riešenia chrupu</h3>
+            <p>Biele výplne a protetické náhrady, ktoré vyzerajú prirodzene.</p>
+          </article>
+          <article class="card reveal">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.7s6 6.3 6 11a6 6 0 0 1-12 0c0-4.7 6-11 6-11z"/><path d="M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5"/></svg></div>
+            <h3>Čistenie air-flow</h3>
+            <p>Šetrné a dôkladné odstránenie povlakov a pigmentácií zo zubov.</p>
+          </article>
+          <article class="card reveal">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3"/></svg></div>
+            <h3>Bielenie zubov</h3>
+            <p>Žiarivo biely úsmev bezpečne a pod odborným dohľadom.</p>
+          </article>
+          <article class="card reveal">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 15 9"/><rect x="14" y="3" width="7" height="7" rx="2" transform="rotate(45 17.5 6.5)"/></svg></div>
+            <h3>Dentálna hygiena</h3>
+            <p>Profesionálna hygiena s inštruktážou a nácvikom domácej starostlivosti.</p>
+          </article>
+          <article class="card reveal">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M2.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5M15 14.2c.6-.2 1.3-.2 2-.2 2.8 0 4.5 2.2 4.5 5"/></svg></div>
+            <h3>Deti aj dospelí</h3>
+            <p>Ošetrujeme celú rodinu – s trpezlivosťou a ohľadom na najmenších.</p>
+          </article>
+          <article class="card highlight reveal">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></div>
+            <h3>Objednajte sa</h3>
+            <p>Termín si dohodnete telefonicky počas ordinačných hodín.</p>
+            <a href="tel:+421903665336">+421 903 665 336 →</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="kontakt">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="tag">Kontakt</span>
+          <h2>Kontakt a ordinačné hodiny</h2>
+        </div>
+        <div class="contact-grid">
+          <div class="panel panel-dark reveal">
+            <h3>Zavolajte nám</h3>
+            <p>Radi vám odpovieme na otázky a dohodneme termín ošetrenia.</p>
+            <a class="phone" href="tel:+421903665336">
+              <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>
+              +421 903 665 336
+            </a>
+            <div class="photo"><img src="images/budova.jpg" alt="Vchod do ambulancie" loading="lazy" /></div>
+          </div>
+          <div class="panel panel-light reveal">
+            <h3>Ambulancia čeľustnej ortopédie</h3>
+            <p class="sub">Ordinačné hodiny</p>
+            <ul class="hours" data-hours>
+              <li data-day="1"><span>Pondelok</span><span>8.00 – 14.00</span></li>
+              <li data-day="2"><span>Utorok</span><span>8.00 – 12.00</span></li>
+              <li data-day="3"><span>Streda</span><span>9.00 – 14.00</span></li>
+              <li data-day="4"><span>Štvrtok</span><span>8.00 – 12.00</span></li>
+              <li data-day="5"><span>Piatok</span><span>8.00 – 12.00</span></li>
+            </ul>
+            <h3>Ambulancia zubného lekárstva</h3>
+            <p class="sub">Ordinačné hodiny</p>
+            <ul class="hours" data-hours>
+              <li data-day="3"><span>Streda</span><span>8.00 – 9.00</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <img src="images/logo-estetdent.jpg" alt="Estet-Dent" />
+      <span>&copy; <span id="year">2025</span> Estet-Dent. Všetky práva vyhradené.</span>
+      <a href="tel:+421903665336">+421 903 665 336</a>
+    </div>
+  </footer>
+
+  <script>
+    // Mobile menu
+    const toggle = document.querySelector('.menu-toggle');
+    const nav = document.getElementById('nav');
+    toggle.addEventListener('click', () => {
+      const open = nav.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open);
+    });
+    nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+      nav.classList.remove('open');
+      toggle.setAttribute('aria-expanded', false);
+    }));
+
+    // Highlight today's opening hours
+    const today = new Date().getDay();
+    document.querySelectorAll('[data-hours] li[data-day="' + today + '"]').forEach(li => li.classList.add('today'));
+
+    // Current year
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Reveal on scroll
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+  </script>
+</body>
+</html>
